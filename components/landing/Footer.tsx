@@ -2,29 +2,46 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { Film } from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="py-12 bg-background border-t border-gold/10 relative overflow-hidden select-none">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-        {/* Left Side */}
-        <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[9px] md:text-[10px] tracking-[0.25em] text-foreground/50 uppercase">
-            © {currentYear} Momen S. Al-Qrinawi. All Rights Reserved
-            <Link href="/admin/login" className="text-foreground/30 hover:text-gold transition-colors duration-500 cursor-default select-none inline-block ml-[2px]">.</Link>
+    <footer className="bg-background border-t border-gold/10 py-12 px-6 relative overflow-hidden select-none">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+        
+        {/* Left Branding */}
+        <div className="flex flex-col items-center md:items-start text-center md:text-left">
+          <span className="font-serif text-lg tracking-[0.15em] text-foreground uppercase font-medium">
+            Momen S. Al-Qrinawi
           </span>
-          <span className="font-mono text-[9px] tracking-[0.2em] text-gold/40 uppercase">
-            Handcrafted with Pride / Palestine
+          <span className="font-mono text-[9px] tracking-[0.25em] text-gold uppercase -mt-0.5 pl-0.5">
+            Filmmaker & Video Editor
           </span>
         </div>
 
-        {/* Center/Right tagline */}
-        <p className="font-serif italic text-gold text-lg md:text-xl font-light tracking-wide">
-          "Capturing truth through the cinematic lens."
-        </p>
+        {/* Center Aesthetic cinematic tagline */}
+        <div className="flex items-center space-x-2.5 text-foreground/40 font-mono text-[9px] tracking-[0.25em] uppercase select-none">
+          <Film className="w-3.5 h-3.5 text-gold/40 animate-pulse" />
+          <span>Frames That Speak / Cut That Inspires</span>
+        </div>
+
+        {/* Right Info: Copyright & Palestine badge */}
+        <div className="flex flex-col items-center md:items-end text-center md:text-right font-sans text-xs font-light text-foreground/50 gap-1.5">
+          <span>
+            © {currentYear} All rights reserved. Handcrafted in Gaza, Palestine.
+          </span>
+          <a 
+            href="/admin/dashboard"
+            className="flex items-center gap-1.5 font-mono text-[8px] tracking-widest text-gold uppercase border border-gold/15 px-2.5 py-0.5 bg-dark-gray/25 hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 cursor-pointer select-none"
+            title="Admin Control Gateway"
+          >
+            <span className="w-1.5 h-1.5 bg-red-600 rounded-full animate-ping" />
+            <span>Palestine</span>
+          </a>
+        </div>
+
       </div>
     </footer>
   );

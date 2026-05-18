@@ -1,9 +1,9 @@
 'use strict';
 'use client';
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Camera, Aperture, Sliders } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Wrench, Disc, Radio, Eye } from 'lucide-react';
 import { Gear as GearType } from '@/lib/types';
 
 interface GearProps {
@@ -11,145 +11,115 @@ interface GearProps {
 }
 
 export default function Gear({ items }: GearProps) {
-  // Sort gear by display order
-  const sortedGear = [...items].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
-
-  // Separate gear into categories
-  const cameras = sortedGear.filter((g) => g.category === 'camera');
-  const lenses = sortedGear.filter((g) => g.category === 'lens');
-  const stabilizersAndAudio = sortedGear.filter((g) => g.category === 'other');
+  const [activeCategory, setActiveCategory] = useState<'all' | 'camera' | 'lens' | 'other'>('all');
 
   const categories = [
-    {
-      kitCode: 'SYS-A // IMAGING',
-      title: 'Cameras & Rigs',
-      icon: <Camera className="w-5 h-5 text-gold" />,
-      items: cameras,
-      description: 'Primary and secondary cinema-grade recording bodies.',
-    },
-    {
-      kitCode: 'SYS-B // OPTICS',
-      title: 'Lenses & Glass',
-      icon: <Aperture className="w-5 h-5 text-gold" />,
-      items: lenses,
-      description: 'High-speed cinema prime and zoom lenses.',
-    },
-    {
-      kitCode: 'SYS-C // STABILIZATION',
-      title: 'Sound & Balance',
-      icon: <Sliders className="w-5 h-5 text-gold" />,
-      items: stabilizersAndAudio,
-      description: 'Precision stabilizers, audio captures, and drone units.',
-    },
+    { id: 'all', name: 'All Arsenal' },
+    { id: 'camera', name: 'Camera Rigs' },
+    { id: 'lens', name: 'Lenses & Optics' },
+    { id: 'other', name: 'Stabilizer & Audio' },
   ];
 
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  // Filtering
+  const filteredGear = items.filter(item => {
+    if (activeCategory === 'all') return true;
+    return item.category === activeCategory;
+  });
 
-  const columnVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.16, 1, 0.3, 1] as any,
-      },
-    },
-  };
+  const sortedGear = [...filteredGear].sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
   return (
-    <section id="gear" className="py-28 md:py-36 bg-background border-t border-gold/10 relative overflow-hidden">
-      {/* Background Projector light */}
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gold/2 rounded-full filter blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gold/3 rounded-full filter blur-[130px] pointer-events-none" />
+    <section id="gear" className="py-24 bg-background relative overflow-hidden px-6 select-none">
+      {/* Background camera lens focus lines overlay */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(200,169,110,0.01)_0%,transparent_70%)] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+      <div className="max-w-7xl mx-auto relative z-10">
         
         {/* Section Header */}
-        <div className="mb-20 md:mb-28 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div className="max-w-xl">
-            <span className="font-mono text-[10px] md:text-[11px] tracking-[0.35em] text-gold uppercase block mb-3 select-none">
-              PRODUCTION EQUIPMENT
+        <div className="flex flex-col items-center text-center mb-16">
+          <div className="flex items-center space-x-2 border border-gold/15 px-3 py-1 bg-dark-gray/30 mb-4">
+            <Wrench className="w-3 h-3 text-gold animate-pulse" />
+            <span className="font-mono text-[9px] tracking-[0.3em] text-gold uppercase">
+              PRODUCTION INVENTORY
             </span>
-            <h2 className="font-serif text-4xl md:text-7xl tracking-tight leading-none text-foreground font-light">
-              Cinema Gear & <span className="italic text-gold block sm:inline">Equipment</span>
-            </h2>
           </div>
-          <p className="font-sans text-foreground/60 max-w-sm text-sm tracking-wide leading-relaxed font-light">
-            Professional camera bodies, high-speed prime glass, stabilization devices, and precision spatial audio recorders.
+          <h2 className="font-serif text-3xl md:text-5xl text-foreground font-light tracking-wide uppercase">
+            Cinema Gear & <span className="font-serif italic text-gold">Equipment</span>
+          </h2>
+          <p className="font-sans text-foreground/50 text-xs md:text-sm tracking-wide max-w-xl mt-3 font-light">
+            Professional high-end capture bodies, prime cinematic lenses, stabilizers, and wireless recording units.
           </p>
         </div>
 
-        {/* Technical Blueprint Schematics Grid */}
+        {/* Filter Category Switches */}
+        <div className="flex flex-wrap justify-center gap-3 mb-16 max-w-2xl mx-auto">
+          {categories.map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id as any)}
+                className={`font-mono text-[10px] tracking-widest uppercase px-5 py-2.5 transition-all duration-500 rounded-none border outline-none select-none ${
+                  isActive
+                    ? 'bg-gold border-gold text-background font-semibold'
+                    : 'bg-dark-gray/25 border-gold/15 text-foreground/75 hover:text-gold hover:border-gold'
+                }`}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Dynamic Animate Grid */}
         <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8"
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto min-h-[250px]"
         >
-          {categories.map((cat, idx) => (
-            <motion.div
-              key={idx}
-              variants={columnVariants}
-              className="bg-dark-gray/25 border border-gold/10 hover:border-gold/30 p-8 md:p-10 flex flex-col justify-between transition-all duration-500 group relative overflow-hidden select-none"
-            >
-              {/* Internal ambient card shine */}
-              <div className="absolute -inset-[100px] bg-[radial-gradient(circle_at_center,rgba(200,169,110,0.06)_0%,transparent_60%)] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-              
-              {/* Tech specifications label block */}
-              <div className="absolute top-0 right-0 p-2 font-mono text-[8px] tracking-widest text-gold/30 group-hover:text-gold/50 transition-colors select-none">
-                {cat.kitCode}
-              </div>
+          <AnimatePresence mode="popLayout">
+            {sortedGear.map((item) => (
+              <motion.div
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.5 }}
+                key={item.id}
+                className="group relative bg-dark-gray/10 hover:bg-dark-gray/30 border border-gold/10 hover:border-gold/25 p-5 transition-all duration-300 flex items-center justify-between"
+              >
+                {/* Visual Camera Focus Grid corner ticks */}
+                <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-gold/20 group-hover:border-gold" />
+                <div className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b border-r border-gold/20 group-hover:border-gold" />
 
-              <div>
-                {/* Column Top Shutter Header */}
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="p-3 border border-gold/15 group-hover:border-gold/40 bg-dark-gray/60 transition-all duration-500 flex items-center justify-center">
-                    {cat.icon}
+                <div className="flex items-center space-x-4">
+                  {/* Category icon wrapper */}
+                  <div className="w-10 h-10 border border-gold/15 bg-background flex items-center justify-center text-gold group-hover:bg-gold/5 transition-colors duration-300">
+                    {item.category === 'camera' ? (
+                      <Eye className="w-4 h-4 animate-spin-slow" />
+                    ) : item.category === 'lens' ? (
+                      <Disc className="w-4 h-4 text-gold" />
+                    ) : (
+                      <Radio className="w-4 h-4 text-gold" />
+                    )}
                   </div>
-                  <h3 className="font-serif text-xl md:text-2xl text-foreground font-medium group-hover:text-gold transition-colors duration-300">
-                    {cat.title}
-                  </h3>
+                  
+                  <div>
+                    <h3 className="font-serif text-sm md:text-base text-foreground font-light group-hover:text-gold transition-colors duration-300">
+                      {item.name}
+                    </h3>
+                    <span className="font-mono text-[8px] tracking-widest text-gold/50 uppercase block mt-0.5">
+                      {item.category === 'camera' ? 'Camera' : item.category === 'lens' ? 'Optic Lens' : 'Production Accessory'}
+                    </span>
+                  </div>
                 </div>
-                
-                <p className="font-sans text-foreground/50 text-[12px] leading-relaxed mb-8 tracking-wide font-light">
-                  {cat.description}
-                </p>
 
-                {/* List Blueprint Items */}
-                <ul className="space-y-4 font-mono text-[12px] tracking-wider text-foreground/80">
-                  {cat.items.length > 0 ? (
-                    cat.items.map((item, itemIdx) => {
-                      const listNum = String(itemIdx + 1).padStart(2, '0');
-                      return (
-                        <li key={item.id} className="flex items-start gap-3 group/li">
-                          <span className="text-gold/50 text-[10px] mt-[3px] font-mono group-hover/li:text-gold transition-colors">
-                            {listNum}
-                          </span>
-                          <span className="group-hover/li:text-gold transition-colors duration-300 leading-relaxed font-light">
-                            {item.name}
-                          </span>
-                        </li>
-                      );
-                    })
-                  ) : (
-                    <li className="text-foreground/30 italic text-xs">No devices added.</li>
-                  )}
-                </ul>
-              </div>
-
-              {/* Technical blueprints edge marks */}
-              <div className="w-full h-[1px] bg-gradient-to-r from-gold/0 via-gold/10 to-gold/0 mt-8 group-hover:via-gold/30 transition-all duration-500" />
-            </motion.div>
-          ))}
+                {/* Telemetry metadata numbers */}
+                <div className="font-mono text-[9px] text-gold/30 group-hover:text-gold/50 transition-colors duration-300">
+                  {String(item.display_order).padStart(2, '0')}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </motion.div>
       </div>
     </section>

@@ -3,116 +3,62 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Cpu, Film } from 'lucide-react';
-import { Skill as SkillType } from '@/lib/types';
+import { Award, Compass, Eye, Heart } from 'lucide-react';
+import { Skill } from '@/lib/types';
 
 interface SkillsProps {
-  items: SkillType[];
+  items: Skill[];
 }
 
 export default function Skills({ items }: SkillsProps) {
-  // Sort by display order
-  const sortedSkills = [...items].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
-
-  // Chunk skills into two halves for multi-row infinite horizontal scroll
-  const halfLength = Math.ceil(sortedSkills.length / 2);
-  const firstRow = sortedSkills.slice(0, halfLength);
-  const secondRow = sortedSkills.slice(halfLength);
-
-  // Duplicating arrays to ensure seamless infinite scroll marquee
-  const firstRowRepeated = [...firstRow, ...firstRow, ...firstRow];
-  const secondRowRepeated = [...secondRow, ...secondRow, ...secondRow];
+  // Sort skills
+  const sortedItems = [...items].sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
   return (
-    <section id="skills" className="py-28 md:py-36 bg-background border-t border-gold/10 overflow-hidden relative">
-      {/* Background aesthetic lights */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-80 h-80 bg-gold/3 rounded-full filter blur-[100px] pointer-events-none" />
-      <div className="absolute top-1/3 right-0 w-[500px] h-[300px] bg-gold/2 rounded-full filter blur-[120px] pointer-events-none" />
+    <section id="skills" className="py-24 bg-dark-gray/20 border-t border-b border-gold/5 relative px-6 select-none">
+      {/* Background radial spotlight */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(200,169,110,0.02)_0%,transparent_60%)] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 mb-20">
-        {/* Section Header */}
-        <div className="max-w-xl">
-          <span className="font-mono text-[10px] md:text-[11px] tracking-[0.35em] text-gold uppercase block mb-3 select-none">
-            CREATIVE TOOLKIT
-          </span>
-          <h2 className="font-serif text-4xl md:text-7xl tracking-tight leading-none text-foreground font-light">
-            Technical & Creative <span className="italic text-gold block sm:inline">Aptitude</span>
-          </h2>
-        </div>
-      </div>
-
-      {/* Infinite Horizontal Scroll Marquees */}
-      <div className="flex flex-col gap-8 w-full relative select-none">
+      <div className="max-w-7xl mx-auto relative z-10">
         
-        {/* Ambient Overlay to fade out edges */}
-        <div className="absolute left-0 top-0 h-full w-24 md:w-56 bg-gradient-to-r from-background via-background/60 to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 h-full w-24 md:w-56 bg-gradient-to-l from-background via-background/60 to-transparent z-10 pointer-events-none" />
+        {/* Cinematic Section Header */}
+        <div className="flex flex-col items-center text-center mb-16">
+          <div className="flex items-center space-x-2 border border-gold/15 px-3 py-1 bg-dark-gray/30 mb-4">
+            <Award className="w-3 h-3 text-gold animate-pulse" />
+            <span className="font-mono text-[9px] tracking-[0.3em] text-gold uppercase">
+              TECHNICAL ABILITIES
+            </span>
+          </div>
+          <h2 className="font-serif text-3xl md:text-5xl text-foreground font-light tracking-wide uppercase">
+            Key <span className="font-serif italic text-gold">Competencies</span>
+          </h2>
+          <p className="font-sans text-foreground/50 text-xs md:text-sm tracking-wide max-w-xl mt-3 font-light">
+            Creative capabilities and software standards utilized during post-production workflow, recording, and media strategy.
+          </p>
+        </div>
 
-        {/* Row 1 - Scroll Left */}
-        <div className="flex overflow-x-hidden w-full relative">
-          <motion.div
-            animate={{ x: [0, -1200] }}
-            transition={{
-              ease: 'linear',
-              duration: 32,
-              repeat: Infinity,
-            }}
-            className="flex flex-nowrap gap-5 whitespace-nowrap py-3"
-          >
-            {firstRowRepeated.map((skill, index) => (
-              <div
-                key={`${skill.id}-row1-${index}`}
-                className="font-mono text-[11px] md:text-[13px] tracking-[0.2em] text-foreground/80 bg-dark-gray/30 hover:bg-gold/5 border border-gold/10 hover:border-gold/40 hover:text-gold px-8 py-4.5 transition-all duration-500 backdrop-blur-sm cursor-default relative group"
-              >
-                {/* Tech tape corner notches */}
-                <div className="absolute top-0 left-0 w-[3px] h-[3px] border-t border-l border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                <div className="absolute top-0 right-0 w-[3px] h-[3px] border-t border-r border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                <div className="absolute bottom-0 left-0 w-[3px] h-[3px] border-b border-l border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                <div className="absolute bottom-0 right-0 w-[3px] h-[3px] border-b border-r border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                
-                {skill.name}
+        {/* Skill tags list wrapper */}
+        <div className="flex flex-wrap justify-center gap-4 max-w-4xl mx-auto">
+          {sortedItems.map((skill, index) => (
+            <motion.div
+              key={skill.id}
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: index * 0.04 }}
+              className="group relative border border-gold/15 bg-background hover:border-gold hover:shadow-[0_0_15px_rgba(200,169,110,0.1)] px-5 py-3 transition-all duration-300 backdrop-blur-sm select-none"
+            >
+              {/* Corner accent micro-line */}
+              <div className="absolute top-0 right-0 w-1 h-1 border-t border-r border-gold/30 group-hover:border-gold" />
+              
+              <div className="flex items-center space-x-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-gold/40 group-hover:bg-gold transition-colors duration-300" />
+                <span className="font-mono text-[11px] tracking-widest text-foreground/80 group-hover:text-foreground transition-colors duration-300 uppercase">
+                  {skill.name}
+                </span>
               </div>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* Row 2 - Scroll Right */}
-        <div className="flex overflow-x-hidden w-full relative">
-          <motion.div
-            animate={{ x: [-1200, 0] }}
-            transition={{
-              ease: 'linear',
-              duration: 38,
-              repeat: Infinity,
-            }}
-            className="flex flex-nowrap gap-5 whitespace-nowrap py-3"
-          >
-            {secondRowRepeated.map((skill, index) => (
-              <div
-                key={`${skill.id}-row2-${index}`}
-                className="font-mono text-[11px] md:text-[13px] tracking-[0.2em] text-foreground/80 bg-dark-gray/30 hover:bg-gold/5 border border-gold/10 hover:border-gold/40 hover:text-gold px-8 py-4.5 transition-all duration-500 backdrop-blur-sm cursor-default relative group"
-              >
-                {/* Tech tape corner notches */}
-                <div className="absolute top-0 left-0 w-[3px] h-[3px] border-t border-l border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                <div className="absolute top-0 right-0 w-[3px] h-[3px] border-t border-r border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                <div className="absolute bottom-0 left-0 w-[3px] h-[3px] border-b border-l border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                <div className="absolute bottom-0 right-0 w-[3px] h-[3px] border-b border-r border-gold/40 opacity-50 group-hover:opacity-100 group-hover:border-gold transition-all duration-300" />
-                
-                {skill.name}
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12 mt-20 flex flex-col sm:flex-row items-center justify-between gap-4 select-none">
-        <div className="flex items-center space-x-2 text-[10px] tracking-widest font-mono text-gold/60">
-          <Film className="w-3.5 h-3.5 text-gold animate-pulse" />
-          <span>PRODUCTION-READY EXPERTISE</span>
-        </div>
-        <div className="flex items-center space-x-2 text-[10px] tracking-widest font-mono text-gold/60">
-          <Cpu className="w-3.5 h-3.5 text-gold animate-spin-slow" />
-          <span>SCROLLABLE & INTERACTIVE SKILLS</span>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

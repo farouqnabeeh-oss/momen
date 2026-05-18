@@ -48,6 +48,12 @@ const createStaticMockClient = () => {
       },
     },
     from: () => chain,
+    storage: {
+      from: () => ({
+        upload: async () => Promise.resolve({ data: { path: 'mock.jpg' }, error: null }),
+        getPublicUrl: () => ({ data: { publicUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=600&auto=format&fit=crop' } }),
+      }),
+    },
   };
 };
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Space_Grotesk, DM_Mono } from "next/font/google";
+import { LanguageProvider } from "@/lib/LanguageContext";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -57,9 +58,11 @@ export default function RootLayout({
         <div className="film-grain" aria-hidden="true" />
         
         {/* Main Content */}
-        <div className="flex-1 flex flex-col relative z-10">
-          {children}
-        </div>
+        <LanguageProvider>
+          <div className="flex-1 flex flex-col relative z-10">
+            {children}
+          </div>
+        </LanguageProvider>
       </body>
     </html>
   );

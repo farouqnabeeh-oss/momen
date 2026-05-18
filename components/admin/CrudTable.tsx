@@ -14,9 +14,9 @@ interface CrudTableProps {
   title: string;
   columns: Column[];
   data: any[];
-  onAdd: () => void;
+  onAdd?: () => void;
   onEdit: (row: any) => void;
-  onDelete: (row: any) => void;
+  onDelete?: (row: any) => void;
 }
 
 export default function CrudTable({ title, columns, data, onAdd, onEdit, onDelete }: CrudTableProps) {
@@ -33,18 +33,20 @@ export default function CrudTable({ title, columns, data, onAdd, onEdit, onDelet
           </p>
         </div>
 
-        <button
-          onClick={onAdd}
-          className="self-start sm:self-auto flex items-center gap-2 bg-gold hover:bg-gold-hover text-background font-mono text-[11px] tracking-wider uppercase font-semibold px-4 py-2.5 transition-colors duration-300 rounded-none border border-gold"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add New</span>
-        </button>
+        {onAdd && (
+          <button
+            onClick={onAdd}
+            className="self-start sm:self-auto flex items-center gap-2 bg-gold hover:bg-gold-hover text-background font-mono text-[11px] tracking-wider uppercase font-semibold px-4 py-2.5 transition-colors duration-300 rounded-none border border-gold"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add New</span>
+          </button>
+        )}
       </div>
 
       {/* Table Element */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-start border-collapse">
           <thead>
             <tr className="border-b border-gold/5 font-mono text-[10px] tracking-widest text-gold uppercase">
               {columns.map((col, idx) => (
@@ -52,7 +54,7 @@ export default function CrudTable({ title, columns, data, onAdd, onEdit, onDelet
                   {col.header}
                 </th>
               ))}
-              <th className="pb-4 px-4 text-right font-semibold">Actions</th>
+              <th className="pb-4 px-4 text-end font-semibold">Actions</th>
             </tr>
           </thead>
           
@@ -67,7 +69,7 @@ export default function CrudTable({ title, columns, data, onAdd, onEdit, onDelet
                   ))}
                   
                   {/* Action Buttons Row */}
-                  <td className="py-4 px-4 text-right">
+                  <td className="py-4 px-4 text-end">
                     <div className="flex justify-end gap-2.5">
                       <button
                         onClick={() => onEdit(row)}
@@ -76,13 +78,15 @@ export default function CrudTable({ title, columns, data, onAdd, onEdit, onDelet
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => onDelete(row)}
-                        className="p-2 border border-red-500/10 hover:border-red-500 hover:bg-red-500/10 text-red-500/80 hover:text-red-400 transition-all duration-300"
-                        title="Delete Item"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {onDelete && (
+                        <button
+                          onClick={() => onDelete(row)}
+                          className="p-2 border border-red-500/10 hover:border-red-500 hover:bg-red-500/10 text-red-500/80 hover:text-red-400 transition-all duration-300"
+                          title="Delete Item"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -90,7 +94,7 @@ export default function CrudTable({ title, columns, data, onAdd, onEdit, onDelet
             ) : (
               <tr>
                 <td colSpan={columns.length + 1} className="py-8 text-center text-foreground/40 font-mono text-xs uppercase tracking-widest">
-                  No records registered. Click "Add New" to get started.
+                  No records registered. {onAdd ? 'Click "Add New" to get started.' : ''}
                 </td>
               </tr>
             )}
