@@ -196,6 +196,7 @@ export default function Contact({ email, phone, location, instagram }: ContactPr
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Alexander John"
+                    suppressHydrationWarning
                     className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none"
                   />
                 </div>
@@ -208,6 +209,7 @@ export default function Contact({ email, phone, location, instagram }: ContactPr
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="e.g. alex@example.com"
+                    suppressHydrationWarning
                     className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono"
                   />
                 </div>
@@ -222,6 +224,7 @@ export default function Contact({ email, phone, location, instagram }: ContactPr
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="e.g. Documentary Shoot Inquiry"
+                  suppressHydrationWarning
                   className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none"
                 />
               </div>
@@ -235,6 +238,7 @@ export default function Contact({ email, phone, location, instagram }: ContactPr
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Describe your scene board, estimated period, filming locations..."
+                  suppressHydrationWarning
                   className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none resize-none"
                 />
               </div>
