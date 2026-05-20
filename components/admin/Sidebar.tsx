@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { User, Briefcase, Award, Wrench, GraduationCap, LogOut, Mail, Layers } from 'lucide-react';
+import { User, Briefcase, Award, Wrench, GraduationCap, LogOut, Mail, Layers, Layout, Film, Camera, Palette, Users, Database } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -19,11 +19,16 @@ export default function Sidebar({ activeSection, setActiveSection }: SidebarProp
   const menuItems = [
     { id: 'profile', name: t('admin.tab.profile'), icon: <User className="w-4 h-4" /> },
     { id: 'experiences', name: t('admin.tab.experiences'), icon: <Briefcase className="w-4 h-4" /> },
+    { id: 'pages', name: isRtl ? 'باني الصفحات' : 'Page Builder', icon: <Layout className="w-4 h-4" /> },
     { id: 'skills', name: t('admin.tab.skills'), icon: <Award className="w-4 h-4" /> },
     { id: 'gear', name: t('admin.tab.gear'), icon: <Wrench className="w-4 h-4" /> },
     { id: 'education', name: t('admin.tab.education'), icon: <GraduationCap className="w-4 h-4" /> },
     { id: 'sections', name: t('admin.tab.sections'), icon: <Layers className="w-4 h-4" /> },
     { id: 'messages', name: t('admin.tab.messages'), icon: <Mail className="w-4 h-4" /> },
+    { id: 'videos', name: isRtl ? 'الفيديوهات' : 'Videos', icon: <Film className="w-4 h-4" /> },
+    { id: 'images', name: isRtl ? 'الصور' : 'Images', icon: <Camera className="w-4 h-4" /> },
+    { id: 'designs', name: isRtl ? 'التصاميم' : 'Designs', icon: <Palette className="w-4 h-4" /> },
+    { id: 'clients', name: isRtl ? 'العملاء والشهادات' : 'Clients', icon: <Users className="w-4 h-4" /> },
   ];
 
   const handleLogout = async () => {
@@ -57,13 +62,28 @@ export default function Sidebar({ activeSection, setActiveSection }: SidebarProp
             </span>
           </div>
           
-          {/* Quick Lang Switcher inside admin */}
-          <button
-            onClick={toggleLocale}
-            className="font-mono text-[9px] text-gold hover:text-foreground transition-colors border border-gold/20 hover:border-gold px-2 py-1 bg-background/50"
-          >
-            {locale === 'en' ? 'AR' : 'EN'}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Subtle Database setup icon for advanced settings */}
+            <button
+              onClick={() => setActiveSection('setup')}
+              title={isRtl ? 'إعدادات النظام المتقدمة' : 'Advanced System Setup'}
+              className={`p-1.5 border transition-colors cursor-pointer rounded-none ${
+                activeSection === 'setup'
+                  ? 'border-gold text-gold bg-gold/5'
+                  : 'border-gold/10 text-gold/60 hover:text-gold hover:border-gold/30'
+              }`}
+            >
+              <Database className="w-3 h-3" />
+            </button>
+
+            {/* Quick Lang Switcher inside admin */}
+            <button
+              onClick={toggleLocale}
+              className="font-mono text-[9px] text-gold hover:text-foreground transition-colors border border-gold/20 hover:border-gold px-2 py-1 bg-background/50 cursor-pointer"
+            >
+              {locale === 'en' ? 'AR' : 'EN'}
+            </button>
+          </div>
         </div>
 
         {/* Navigation Menu */}

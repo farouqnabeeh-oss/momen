@@ -5,6 +5,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, Film, Milestone, Calendar, ArrowRight } from 'lucide-react';
 import { Experience as ExperienceType } from '@/lib/types';
+import Link from 'next/link';
 
 interface ExperienceProps {
   items: ExperienceType[];
@@ -103,9 +104,15 @@ export default function Experience({ items }: ExperienceProps) {
                     </div>
 
                     {/* Role Description */}
-                    <p className="text-[13px] sm:text-[14px] leading-relaxed text-foreground/80 font-sans font-light tracking-wide">
+                    <p className="text-[13px] sm:text-[14px] leading-relaxed text-foreground/80 font-sans font-light tracking-wide mb-6">
                       {item.role}
                     </p>
+
+                    {/* Link to dynamic page */}
+                    <Link href="/war-coverage" className="inline-flex items-center gap-2 px-6 py-3 border border-gold/30 hover:border-gold text-gold text-xs font-mono tracking-widest uppercase hover:bg-gold/5 transition-colors self-start">
+                      <span>View Experience</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
               </motion.div>

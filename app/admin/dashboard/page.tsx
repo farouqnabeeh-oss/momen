@@ -8,8 +8,9 @@ import Sidebar from '@/components/admin/Sidebar';
 import CrudTable from '@/components/admin/CrudTable';
 import Modal from '@/components/admin/Modal';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
-import { Loader2, Plus, RefreshCw, Save, Trash, Eye, Calendar, Mail, User, Info } from 'lucide-react';
-import { Profile, Experience, Skill, Gear, Education, Message, Section } from '@/lib/types';
+import PageBuilder from '@/components/admin/PageBuilder';
+import { Loader2, Plus, RefreshCw, Save, Trash, Eye, Calendar, Mail, User, Info, Upload, Film, Camera, Palette, Users as UsersIcon, Database, Type, Copy, CheckCircle2 } from 'lucide-react';
+import { Profile, Experience, Skill, Gear, Education, Message, Section, VideoItem, PhotoItem, DesignItem, TestimonialItem } from '@/lib/types';
 import { useLanguage } from '@/lib/LanguageContext';
 
 export default function DashboardPage() {
@@ -31,6 +32,11 @@ export default function DashboardPage() {
   const [education, setEducation] = useState<Education[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
+  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [designItems, setDesignItems] = useState<DesignItem[]>([]);
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
+  const [sqlCopied, setSqlCopied] = useState(false);
 
   // Modals state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -60,6 +66,8 @@ export default function DashboardPage() {
     color_gold: '#c8a96e',
     color_bg: '#0a0a0a',
     color_fg: '#f0ece4',
+    font_heading: 'Cormorant Garamond',
+    font_body: 'Space Grotesk',
   });
 
   // Experience Form Fields (Extended with image & Arabic translations)
@@ -104,6 +112,31 @@ export default function DashboardPage() {
     name_ar: '',
     display_order: 0,
     is_visible: true,
+    bg_color: '',
+    bg_image_url: '',
+    text_color: '',
+    font_family: '',
+  });
+
+  const [videoForm, setVideoForm] = useState({
+    title: '', title_ar: '', category: 'war' as string,
+    youtube_id: '', image_url: '', duration: '', aspect: '16:9 widescreen',
+    camera: '', lens: '', f_stop: '', shutter: '', display_order: 0,
+  });
+
+  const [photoForm, setPhotoForm] = useState({
+    title: '', title_ar: '', category: 'journalism' as string,
+    image_url: '', camera: '', lens: '', exposure: '', date: '', display_order: 0,
+  });
+
+  const [designForm, setDesignForm] = useState({
+    title: '', title_ar: '', category: 'social' as string,
+    image_url: '', software: '', client: '', year: '', display_order: 0,
+  });
+
+  const [testimonialForm, setTestimonialForm] = useState({
+    company: '', company_ar: '', scope: '', scope_ar: '',
+    achievement: '', testimonial: '', reviewer: '', avatar_url: '', display_order: 0,
   });
 
   // Check auth session
@@ -152,6 +185,8 @@ export default function DashboardPage() {
           color_gold: profData.color_gold || '#c8a96e',
           color_bg: profData.color_bg || '#0a0a0a',
           color_fg: profData.color_fg || '#f0ece4',
+          font_heading: profData.font_heading || 'Cormorant Garamond',
+          font_body: profData.font_body || 'Space Grotesk',
         });
       }
 
@@ -208,6 +243,30 @@ export default function DashboardPage() {
       
       if (secErr) throw secErr;
       setSections(secData || []);
+
+      // 8. Fetch Videos (graceful - table may not exist)
+      try {
+        const { data: vidData } = await supabase.from('portfolio_videos').select('*').order('display_order', { ascending: true });
+        if (vidData) setVideos(vidData);
+      } catch {}
+
+      // 9. Fetch Images
+      try {
+        const { data: imgData } = await supabase.from('portfolio_images').select('*').order('display_order', { ascending: true });
+        if (imgData) setPhotos(imgData);
+      } catch {}
+
+      // 10. Fetch Designs
+      try {
+        const { data: desData } = await supabase.from('portfolio_designs').select('*').order('display_order', { ascending: true });
+        if (desData) setDesignItems(desData);
+      } catch {}
+
+      // 11. Fetch Testimonials
+      try {
+        const { data: testData } = await supabase.from('testimonials').select('*').order('display_order', { ascending: true });
+        if (testData) setTestimonials(testData);
+      } catch {}
 
     } catch (err: any) {
       setError(err?.message || 'Failed to fetch database tables. Ensure migrations have been run in Supabase.');
@@ -282,6 +341,10 @@ export default function DashboardPage() {
     setSkillForm({ name: '', name_ar: '', display_order: skills.length + 1 });
     setGearForm({ category: 'camera', name: '', name_ar: '', display_order: gear.length + 1 });
     setEducationForm({ institution: '', institution_ar: '', field: '', field_ar: '', year_start: '', year_end: '', display_order: education.length + 1 });
+    setVideoForm({ title: '', title_ar: '', category: 'war', youtube_id: '', image_url: '', duration: '', aspect: '16:9 widescreen', camera: '', lens: '', f_stop: '', shutter: '', display_order: videos.length + 1 });
+    setPhotoForm({ title: '', title_ar: '', category: 'journalism', image_url: '', camera: '', lens: '', exposure: '', date: '', display_order: photos.length + 1 });
+    setDesignForm({ title: '', title_ar: '', category: 'social', image_url: '', software: '', client: '', year: '', display_order: designItems.length + 1 });
+    setTestimonialForm({ company: '', company_ar: '', scope: '', scope_ar: '', achievement: '', testimonial: '', reviewer: '', avatar_url: '', display_order: testimonials.length + 1 });
     
     setIsFormModalOpen(true);
   };
@@ -329,6 +392,60 @@ export default function DashboardPage() {
         name_ar: item.name_ar || '',
         display_order: item.display_order ?? 0,
         is_visible: item.is_visible ?? true,
+        bg_color: item.bg_color || '',
+        bg_image_url: item.bg_image_url || '',
+        text_color: item.text_color || '',
+        font_family: item.font_family || '',
+      });
+    } else if (activeSection === 'videos') {
+      setVideoForm({
+        title: item.title || '',
+        title_ar: item.title_ar || '',
+        category: item.category || 'war',
+        youtube_id: item.youtube_id || item.youtubeId || '',
+        image_url: item.image_url || item.image || '',
+        duration: item.duration || '',
+        aspect: item.aspect || '16:9 widescreen',
+        camera: item.camera || item.cam || '',
+        lens: item.lens || '',
+        f_stop: item.f_stop || item.fStop || '',
+        shutter: item.shutter || '',
+        display_order: item.display_order ?? 0,
+      });
+    } else if (activeSection === 'images') {
+      setPhotoForm({
+        title: item.title || '',
+        title_ar: item.title_ar || '',
+        category: item.category || 'journalism',
+        image_url: item.image_url || item.url || '',
+        camera: item.camera || item.cam || '',
+        lens: item.lens || '',
+        exposure: item.exposure || '',
+        date: item.date || '',
+        display_order: item.display_order ?? 0,
+      });
+    } else if (activeSection === 'designs') {
+      setDesignForm({
+        title: item.title || '',
+        title_ar: item.title_ar || '',
+        category: item.category || 'social',
+        image_url: item.image_url || item.url || '',
+        software: item.software || '',
+        client: item.client || '',
+        year: item.year || '',
+        display_order: item.display_order ?? 0,
+      });
+    } else if (activeSection === 'clients') {
+      setTestimonialForm({
+        company: item.company || '',
+        company_ar: item.company_ar || '',
+        scope: item.scope || '',
+        scope_ar: item.scope_ar || '',
+        achievement: item.achievement || '',
+        testimonial: item.testimonial || '',
+        reviewer: item.reviewer || '',
+        avatar_url: item.avatar_url || '',
+        display_order: item.display_order ?? 0,
       });
     }
 
@@ -349,7 +466,11 @@ export default function DashboardPage() {
 
     try {
       let result;
-      const table = activeSection;
+      let table = activeSection;
+      if (activeSection === 'videos') table = 'portfolio_videos';
+      else if (activeSection === 'images') table = 'portfolio_images';
+      else if (activeSection === 'designs') table = 'portfolio_designs';
+      else if (activeSection === 'clients') table = 'testimonials';
 
       let payload: any = {};
       if (activeSection === 'experiences') payload = experienceForm;
@@ -357,6 +478,10 @@ export default function DashboardPage() {
       else if (activeSection === 'gear') payload = gearForm;
       else if (activeSection === 'education') payload = educationForm;
       else if (activeSection === 'sections') payload = sectionForm;
+      else if (activeSection === 'videos') payload = videoForm;
+      else if (activeSection === 'images') payload = photoForm;
+      else if (activeSection === 'designs') payload = designForm;
+      else if (activeSection === 'clients') payload = testimonialForm;
 
       if (formMode === 'add') {
         result = await supabase.from(table).insert([payload]).select();
@@ -376,7 +501,14 @@ export default function DashboardPage() {
       // Auto dismiss success alert
       setTimeout(() => setSuccess(null), 4000);
     } catch (err: any) {
-      setError(err?.message || 'Failed to complete database entry.');
+      let userMessage = err?.message || 'Failed to complete database entry.';
+      const msgStr = String(userMessage).toLowerCase();
+      if (msgStr.includes("could not find the table") || msgStr.includes("relation") && msgStr.includes("does not exist")) {
+        userMessage = isRtl 
+          ? `عذراً! يبدو أن جدول قاعدة البيانات المخصص لهذا القسم غير موجود في Supabase. يرجى الضغط على أيقونة قاعدة البيانات (أعلى شريط الروابط الجانبي) لنسخ كود SQL وتشغيله في محرّر Supabase لإنشاء جميع الجداول الإضافية بضغطة واحدة!`
+          : `Error: The database table is missing from your Supabase instance. Please click the tiny Database icon in the sidebar header to copy the complete SQL migration script, then paste and run it inside your Supabase SQL Editor to initialize all tables!`;
+      }
+      setError(userMessage);
     } finally {
       setIsSaving(false);
     }
@@ -389,7 +521,12 @@ export default function DashboardPage() {
     setSuccess(null);
 
     try {
-      const table = activeSection;
+      let table = activeSection;
+      if (activeSection === 'videos') table = 'portfolio_videos';
+      else if (activeSection === 'images') table = 'portfolio_images';
+      else if (activeSection === 'designs') table = 'portfolio_designs';
+      else if (activeSection === 'clients') table = 'testimonials';
+
       const { error: delErr } = await supabase.from(table).delete().eq('id', selectedItem.id);
 
       if (delErr) throw delErr;
@@ -403,7 +540,14 @@ export default function DashboardPage() {
       // Auto dismiss success alert
       setTimeout(() => setSuccess(null), 4000);
     } catch (err: any) {
-      setError(err?.message || 'Failed to delete record.');
+      let userMessage = err?.message || 'Failed to delete record.';
+      const msgStr = String(userMessage).toLowerCase();
+      if (msgStr.includes("could not find the table") || msgStr.includes("relation") && msgStr.includes("does not exist")) {
+        userMessage = isRtl 
+          ? `فشل الحذف: جدول قاعدة البيانات غير موجود في Supabase. يرجى تشغيل كود الـ SQL من أيقونة قاعدة البيانات بالعلية الجانبية أولاً.`
+          : `Delete Failed: The database table does not exist. Please run the SQL migration script from the database icon in the sidebar header first.`;
+      }
+      setError(userMessage);
     } finally {
       setIsSaving(false);
       setSelectedItem(null);
@@ -439,7 +583,7 @@ export default function DashboardPage() {
   };
 
   // Secure client-side upload handler to Supabase Storage bucket 'portfolio'
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'profile' | 'experience') => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'profile' | 'experience' | 'video' | 'photo' | 'design' | 'testimonial' | 'section') => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     
@@ -483,6 +627,16 @@ export default function DashboardPage() {
         setProfileForm(prev => ({ ...prev, photo_url: publicUrl }));
       } else if (field === 'experience') {
         setExperienceForm(prev => ({ ...prev, image_url: publicUrl }));
+      } else if (field === 'video') {
+        setVideoForm(prev => ({ ...prev, image_url: publicUrl }));
+      } else if (field === 'photo') {
+        setPhotoForm(prev => ({ ...prev, image_url: publicUrl }));
+      } else if (field === 'design') {
+        setDesignForm(prev => ({ ...prev, image_url: publicUrl }));
+      } else if (field === 'testimonial') {
+        setTestimonialForm(prev => ({ ...prev, avatar_url: publicUrl }));
+      } else if (field === 'section') {
+        setSectionForm(prev => ({ ...prev, bg_image_url: publicUrl }));
       }
 
       setSuccess(
@@ -498,6 +652,102 @@ export default function DashboardPage() {
       setIsUploading(null);
     }
   };
+
+  const sqlMigration = `-- =============================================
+-- PORTFOLIO CONTENT TABLES MIGRATION
+-- Run this in Supabase SQL Editor
+-- =============================================
+
+-- Portfolio Videos Table
+CREATE TABLE IF NOT EXISTS portfolio_videos (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  title TEXT NOT NULL,
+  title_ar TEXT,
+  category TEXT DEFAULT 'war',
+  youtube_id TEXT NOT NULL,
+  image_url TEXT,
+  duration TEXT,
+  aspect TEXT DEFAULT '16:9 widescreen',
+  camera TEXT,
+  lens TEXT,
+  f_stop TEXT,
+  shutter TEXT,
+  display_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Portfolio Images Table
+CREATE TABLE IF NOT EXISTS portfolio_images (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  title TEXT NOT NULL,
+  title_ar TEXT,
+  category TEXT DEFAULT 'journalism',
+  image_url TEXT NOT NULL,
+  camera TEXT,
+  lens TEXT,
+  exposure TEXT,
+  date TEXT,
+  display_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Portfolio Designs Table
+CREATE TABLE IF NOT EXISTS portfolio_designs (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  title TEXT NOT NULL,
+  title_ar TEXT,
+  category TEXT DEFAULT 'social',
+  image_url TEXT NOT NULL,
+  software TEXT,
+  client TEXT,
+  year TEXT,
+  display_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Testimonials / Clients Table
+CREATE TABLE IF NOT EXISTS testimonials (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  company TEXT NOT NULL,
+  company_ar TEXT,
+  scope TEXT,
+  scope_ar TEXT,
+  achievement TEXT,
+  testimonial TEXT NOT NULL,
+  reviewer TEXT NOT NULL,
+  avatar_url TEXT,
+  display_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Add font columns to profile (if not exist)
+ALTER TABLE profile ADD COLUMN IF NOT EXISTS font_heading TEXT DEFAULT 'Cormorant Garamond';
+ALTER TABLE profile ADD COLUMN IF NOT EXISTS font_body TEXT DEFAULT 'Space Grotesk';
+
+-- Add style columns to sections (if not exist)
+ALTER TABLE sections ADD COLUMN IF NOT EXISTS bg_color TEXT;
+ALTER TABLE sections ADD COLUMN IF NOT EXISTS bg_image_url TEXT;
+ALTER TABLE sections ADD COLUMN IF NOT EXISTS text_color TEXT;
+ALTER TABLE sections ADD COLUMN IF NOT EXISTS font_family TEXT;
+
+-- Enable RLS on all new tables
+ALTER TABLE portfolio_videos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE portfolio_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE portfolio_designs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE testimonials ENABLE ROW LEVEL SECURITY;
+
+-- Public read policies
+CREATE POLICY "Public read videos" ON portfolio_videos FOR SELECT USING (true);
+CREATE POLICY "Public read images" ON portfolio_images FOR SELECT USING (true);
+CREATE POLICY "Public read designs" ON portfolio_designs FOR SELECT USING (true);
+CREATE POLICY "Public read testimonials" ON testimonials FOR SELECT USING (true);
+
+-- Auth write policies
+CREATE POLICY "Auth write videos" ON portfolio_videos FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "Auth write images" ON portfolio_images FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "Auth write designs" ON portfolio_designs FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "Auth write testimonials" ON testimonials FOR ALL USING (auth.role() = 'authenticated');
+`;
 
   const currentGold = profileForm.color_gold || '#c8a96e';
   const currentBg = profileForm.color_bg || '#0a0a0a';
@@ -566,6 +816,11 @@ export default function DashboardPage() {
         ) : (
           <div className="flex flex-col gap-8 text-left rtl:text-right">
             
+            {/* PAGE BUILDER SECTION */}
+            {activeSection === 'pages' && (
+              <PageBuilder />
+            )}
+
             {/* PROFILE SECTION */}
             {activeSection === 'profile' && (
               <form onSubmit={handleProfileSubmit} className="bg-dark-gray/40 border border-gold/10 p-6 md:p-8 flex flex-col gap-6 relative">
@@ -826,6 +1081,54 @@ export default function DashboardPage() {
                       />
                     </div>
                   </div>
+
+                  {/* Font Family Settings */}
+                  <div className="md:col-span-4 border-t border-gold/10 pt-6 mt-4">
+                    <h3 className="font-serif text-lg text-foreground font-light tracking-wide uppercase">
+                      {isRtl ? 'إعدادات الخطوط المخصصة' : 'Custom Typography Settings'}
+                    </h3>
+                    <p className="font-mono text-[8px] tracking-widest text-gold uppercase mt-1">
+                      {isRtl ? 'اختر خطوط العناوين والنصوص المناسبة للموقع' : 'Choose heading and body fonts for the entire website'}
+                    </p>
+                  </div>
+
+                  {/* Heading Font */}
+                  <div className="flex flex-col gap-2 md:col-span-2">
+                    <label className="font-mono text-[9px] tracking-[0.2em] text-gold uppercase">
+                      {isRtl ? 'خط العناوين (Heading Font)' : 'Heading Font Family'}
+                    </label>
+                    <select
+                      value={profileForm.font_heading || 'Cormorant Garamond'}
+                      onChange={(e) => setProfileForm({ ...profileForm, font_heading: e.target.value })}
+                      className="bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none w-full"
+                    >
+                      <option value="Cormorant Garamond">Cormorant Garamond (Elegant Serif)</option>
+                      <option value="Playfair Display">Playfair Display (Classic Serif)</option>
+                      <option value="Libre Baskerville">Libre Baskerville (Traditional)</option>
+                      <option value="Cinzel">Cinzel (Regal Display)</option>
+                      <option value="EB Garamond">EB Garamond (Old-Style)</option>
+                      <option value="Lora">Lora (Contemporary Serif)</option>
+                    </select>
+                  </div>
+
+                  {/* Body Font */}
+                  <div className="flex flex-col gap-2 md:col-span-2">
+                    <label className="font-mono text-[9px] tracking-[0.2em] text-gold uppercase">
+                      {isRtl ? 'خط النصوص (Body Font)' : 'Body Font Family'}
+                    </label>
+                    <select
+                      value={profileForm.font_body || 'Space Grotesk'}
+                      onChange={(e) => setProfileForm({ ...profileForm, font_body: e.target.value })}
+                      className="bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none w-full"
+                    >
+                      <option value="Space Grotesk">Space Grotesk (Modern Sans)</option>
+                      <option value="Inter">Inter (Clean & Versatile)</option>
+                      <option value="Roboto">Roboto (Google Standard)</option>
+                      <option value="Open Sans">Open Sans (Friendly)</option>
+                      <option value="Outfit">Outfit (Geometric)</option>
+                      <option value="DM Sans">DM Sans (Sleek)</option>
+                    </select>
+                  </div>
                 </div>
 
                 {/* Save Button Row */}
@@ -1069,6 +1372,133 @@ export default function DashboardPage() {
                 data={sections}
                 onEdit={handleEditClick}
               />
+            )}
+
+            {/* VIDEOS SECTION */}
+            {activeSection === 'videos' && (
+              <CrudTable
+                title={isRtl ? 'الفيديوهات السينمائية' : 'Cinematic Videos'}
+                columns={[
+                  { key: locale === 'ar' ? 'title_ar' : 'title', header: isRtl ? 'عنوان الفيديو' : 'Video Title' },
+                  { key: 'category', header: isRtl ? 'التصنيف' : 'Category', render: (row) => (<span className="font-mono text-[9px] tracking-wider border border-gold/20 px-2.5 py-1 text-gold uppercase">{row.category}</span>) },
+                  { key: 'youtube_id', header: 'YouTube ID', render: (row) => (<span className="font-mono text-[10px] text-foreground/75">{row.youtube_id}</span>) },
+                  { key: 'display_order', header: isRtl ? 'الترتيب' : 'Order', render: (row) => (<span className="font-mono text-[10px] bg-gold/10 text-gold px-2.5 py-1 font-semibold">{row.display_order}</span>) },
+                ]}
+                data={videos}
+                onAdd={handleAddClick}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+              />
+            )}
+
+            {/* IMAGES SECTION */}
+            {activeSection === 'images' && (
+              <CrudTable
+                title={isRtl ? 'معرض الصور الفوتوغرافية' : 'Photo Gallery'}
+                columns={[
+                  { key: locale === 'ar' ? 'title_ar' : 'title', header: isRtl ? 'عنوان الصورة' : 'Photo Title' },
+                  { key: 'category', header: isRtl ? 'التصنيف' : 'Category', render: (row) => (<span className="font-mono text-[9px] tracking-wider border border-gold/20 px-2.5 py-1 text-gold uppercase">{row.category}</span>) },
+                  { key: 'display_order', header: isRtl ? 'الترتيب' : 'Order', render: (row) => (<span className="font-mono text-[10px] bg-gold/10 text-gold px-2.5 py-1 font-semibold">{row.display_order}</span>) },
+                ]}
+                data={photos}
+                onAdd={handleAddClick}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+              />
+            )}
+
+            {/* DESIGNS SECTION */}
+            {activeSection === 'designs' && (
+              <CrudTable
+                title={isRtl ? 'تصاميم السوشيال ميديا ومواقع الويب' : 'Social & Web Designs'}
+                columns={[
+                  { key: locale === 'ar' ? 'title_ar' : 'title', header: isRtl ? 'عنوان التصميم' : 'Design Title' },
+                  { key: 'category', header: isRtl ? 'التصنيف' : 'Category', render: (row) => (<span className="font-mono text-[9px] tracking-wider border border-gold/20 px-2.5 py-1 text-gold uppercase">{row.category}</span>) },
+                  { key: 'client', header: isRtl ? 'العميل' : 'Client' },
+                  { key: 'display_order', header: isRtl ? 'الترتيب' : 'Order', render: (row) => (<span className="font-mono text-[10px] bg-gold/10 text-gold px-2.5 py-1 font-semibold">{row.display_order}</span>) },
+                ]}
+                data={designItems}
+                onAdd={handleAddClick}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+              />
+            )}
+
+            {/* CLIENTS / TESTIMONIALS SECTION */}
+            {activeSection === 'clients' && (
+              <CrudTable
+                title={isRtl ? 'آراء العملاء والشهادات' : 'Client Testimonials'}
+                columns={[
+                  { key: locale === 'ar' ? 'company_ar' : 'company', header: isRtl ? 'الجهة / الشركة' : 'Organization' },
+                  { key: locale === 'ar' ? 'scope_ar' : 'scope', header: isRtl ? 'نطاق العمل' : 'Work Scope' },
+                  { key: 'reviewer', header: isRtl ? 'المقيّم' : 'Reviewer' },
+                  { key: 'display_order', header: isRtl ? 'الترتيب' : 'Order', render: (row) => (<span className="font-mono text-[10px] bg-gold/10 text-gold px-2.5 py-1 font-semibold">{row.display_order}</span>) },
+                ]}
+                data={testimonials}
+                onAdd={handleAddClick}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+              />
+            )}
+
+            {/* SYSTEM SETUP SECTION */}
+            {activeSection === 'setup' && (
+              <div className="bg-dark-gray/40 border border-gold/10 p-6 md:p-8 flex flex-col gap-8 relative select-none text-left rtl:text-right">
+                <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-gold/30" />
+                <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-gold/30" />
+                <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-gold/30" />
+                <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-gold/30" />
+
+                <div>
+                  <h2 className="font-serif text-2xl text-foreground font-light tracking-wide uppercase">
+                    {isRtl ? 'إعداد قاعدة البيانات والنظام' : 'Database & System Setup'}
+                  </h2>
+                  <p className="font-mono text-[9px] tracking-[0.2em] text-gold uppercase mt-1">
+                    {isRtl ? 'أنشئ الجداول المطلوبة في قاعدة بيانات Supabase' : 'Create the required tables in your Supabase database'}
+                  </p>
+                </div>
+
+                {/* DB Connection Indicator */}
+                <div className="flex items-center gap-3 bg-background/50 border border-gold/10 p-4">
+                  <div className={`w-2.5 h-2.5 rounded-full ${profile ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
+                  <span className="font-mono text-[10px] tracking-wider text-foreground/80">
+                    {profile
+                      ? (isRtl ? 'متصل بقاعدة البيانات بنجاح — الجداول الأساسية نشطة' : 'Connected to Supabase — Core tables active')
+                      : (isRtl ? 'غير متصل — يرجى التحقق من ملف .env.local' : 'Disconnected — Check your .env.local configuration')}
+                  </span>
+                </div>
+
+                {/* SQL Block */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between flex-row-reverse rtl:flex-row">
+                    <button
+                      onClick={() => { navigator.clipboard.writeText(sqlMigration); setSqlCopied(true); setTimeout(() => setSqlCopied(false), 3000); }}
+                      className="flex items-center gap-1.5 border border-gold/20 hover:border-gold px-3 py-1.5 text-xs font-mono tracking-widest text-gold hover:bg-gold/5 transition-colors cursor-pointer"
+                    >
+                      {sqlCopied ? <CheckCircle2 className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      <span>{sqlCopied ? (isRtl ? 'تم النسخ!' : 'Copied!') : (isRtl ? 'نسخ كود SQL' : 'Copy SQL')}</span>
+                    </button>
+                    <span className="font-mono text-[9px] tracking-widest text-gold uppercase">
+                      {isRtl ? 'كود SQL لإنشاء الجداول الإضافية وتحديث الجداول الحالية' : 'SQL Migration — Portfolio Content Tables'}
+                    </span>
+                  </div>
+                  <pre className="bg-[#0b0b0b] border border-gold/10 p-6 text-[10px] leading-relaxed text-emerald-400/90 font-mono overflow-x-auto max-h-[400px] overflow-y-auto whitespace-pre text-left" style={{ direction: 'ltr' }}>
+                    {sqlMigration}
+                  </pre>
+                </div>
+
+                {/* Storage Setup Info */}
+                <div className="bg-background/50 border border-gold/10 p-5 flex flex-col gap-3">
+                  <span className="font-mono text-[9px] tracking-widest text-gold uppercase">
+                    {isRtl ? 'إعدادات مستودع التخزين' : 'Storage Bucket Configuration'}
+                  </span>
+                  <p className="font-sans text-xs text-foreground/70 leading-relaxed">
+                    {isRtl
+                      ? 'تأكد من إنشاء مستودع تخزين عام (Public Bucket) باسم "portfolio" في لوحة تحكم Supabase → Storage. هذا المستودع مطلوب لرفع الصور والملفات من لوحة التحكم.'
+                      : 'Ensure you have created a Public Storage Bucket named "portfolio" in your Supabase Dashboard → Storage. This bucket is required for all media uploads from this control panel.'}
+                  </p>
+                </div>
+              </div>
             )}
 
           </div>
@@ -1514,11 +1944,358 @@ export default function DashboardPage() {
                   {t('admin.field.section.visible')}
                 </label>
               </div>
+
+              {/* Section Background Color */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">
+                  {isRtl ? 'لون خلفية القسم' : 'Section Background Color'}
+                </label>
+                <div className="flex gap-2">
+                  <input type="color" value={sectionForm.bg_color || '#050505'} onChange={(e) => setSectionForm({ ...sectionForm, bg_color: e.target.value })} className="w-12 h-10 bg-background border border-gold/15 outline-none p-1 cursor-pointer" />
+                  <input type="text" value={sectionForm.bg_color} onChange={(e) => setSectionForm({ ...sectionForm, bg_color: e.target.value })} placeholder="#050505" className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-2.5 text-xs text-foreground outline-none transition-colors rounded-none font-mono" />
+                </div>
+              </div>
+
+              {/* Section Text Color */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">
+                  {isRtl ? 'لون نص القسم' : 'Section Text Color'}
+                </label>
+                <div className="flex gap-2">
+                  <input type="color" value={sectionForm.text_color || '#f0ece4'} onChange={(e) => setSectionForm({ ...sectionForm, text_color: e.target.value })} className="w-12 h-10 bg-background border border-gold/15 outline-none p-1 cursor-pointer" />
+                  <input type="text" value={sectionForm.text_color} onChange={(e) => setSectionForm({ ...sectionForm, text_color: e.target.value })} placeholder="#f0ece4" className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-2.5 text-xs text-foreground outline-none transition-colors rounded-none font-mono" />
+                </div>
+              </div>
+
+              {/* Section Background Image */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">
+                  {isRtl ? 'صورة خلفية القسم' : 'Section Background Image'}
+                </label>
+                <div className="flex gap-3">
+                  <input type="text" value={sectionForm.bg_image_url} onChange={(e) => setSectionForm({ ...sectionForm, bg_image_url: e.target.value })} placeholder="https://images.unsplash.com/..." className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono text-left" style={{ direction: 'ltr' }} />
+                  <label className="border border-gold/25 hover:border-gold px-4 py-3 text-xs font-mono tracking-widest text-gold hover:bg-gold/5 transition-colors cursor-pointer select-none flex items-center justify-center gap-1.5 shrink-0">
+                    {isUploading === 'section' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    <span>{isRtl ? 'رفع صورة' : 'Upload'}</span>
+                    <input type="file" accept="image/*" className="hidden" disabled={isUploading !== null} onChange={(e) => handleImageUpload(e, 'section')} />
+                  </label>
+                </div>
+              </div>
+
+              {/* Section Font Override */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">
+                  {isRtl ? 'نوع خط القسم' : 'Section Font Override'}
+                </label>
+                <select value={sectionForm.font_family} onChange={(e) => setSectionForm({ ...sectionForm, font_family: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none">
+                  <option value="">{isRtl ? 'استخدام الإعداد الافتراضي' : 'Use Default'}</option>
+                  <option value="Cormorant Garamond">Cormorant Garamond</option>
+                  <option value="Playfair Display">Playfair Display</option>
+                  <option value="Inter">Inter</option>
+                  <option value="Roboto">Roboto</option>
+                  <option value="Space Grotesk">Space Grotesk</option>
+                  <option value="Cinzel">Cinzel</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {/* VIDEOS FORM FIELDS */}
+          {activeSection === 'videos' && (
+            <>
+              {/* Title (English) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'عنوان الفيديو (إنجليزي)' : 'Video Title (English)'}</label>
+                <input type="text" required value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Title (Arabic) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'عنوان الفيديو (عربي)' : 'Video Title (Arabic)'}</label>
+                <input type="text" required value={videoForm.title_ar} onChange={(e) => setVideoForm({ ...videoForm, title_ar: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none text-right" dir="rtl" />
+              </div>
+
+              {/* Category */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'التصنيف' : 'Category'}</label>
+                <select value={videoForm.category} onChange={(e) => setVideoForm({ ...videoForm, category: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none">
+                  <option value="war">War & Conflict (الحرب والنزاعات)</option>
+                  <option value="humanitarian">Humanitarian & Relief (العمل الإنساني)</option>
+                  <option value="promo">Promotional & Creative (الترويجي والإبداعي)</option>
+                </select>
+              </div>
+
+              {/* YouTube ID */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'معرف يوتيوب (YouTube ID)' : 'YouTube ID'}</label>
+                <input type="text" required value={videoForm.youtube_id} onChange={(e) => setVideoForm({ ...videoForm, youtube_id: e.target.value })} placeholder="e.g. 5xSle_b1xS0" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono text-left" style={{ direction: 'ltr' }} />
+              </div>
+
+              {/* Image Thumbnail */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'رابط الصورة المصغرة' : 'Thumbnail Image URL'}</label>
+                <div className="flex gap-3">
+                  <input type="text" value={videoForm.image_url} onChange={(e) => setVideoForm({ ...videoForm, image_url: e.target.value })} className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono text-left" style={{ direction: 'ltr' }} />
+                  <label className="border border-gold/25 hover:border-gold px-4 py-3 text-xs font-mono tracking-widest text-gold hover:bg-gold/5 transition-colors cursor-pointer select-none flex items-center justify-center gap-1.5 shrink-0">
+                    {isUploading === 'video' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    <span>{isRtl ? 'رفع صورة' : 'Upload'}</span>
+                    <input type="file" accept="image/*" className="hidden" disabled={isUploading !== null} onChange={(e) => handleImageUpload(e, 'video')} />
+                  </label>
+                </div>
+              </div>
+
+              {/* Duration & Aspect Ratio */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'مدة الفيديو' : 'Duration'}</label>
+                  <input type="text" value={videoForm.duration} onChange={(e) => setVideoForm({ ...videoForm, duration: e.target.value })} placeholder="e.g. 2:45" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'نسبة الارتفاع' : 'Aspect Ratio'}</label>
+                  <select value={videoForm.aspect} onChange={(e) => setVideoForm({ ...videoForm, aspect: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none">
+                    <option value="16:9 widescreen">16:9 widescreen</option>
+                    <option value="9:16 vertical">9:16 vertical</option>
+                    <option value="4:3 classic">4:3 classic</option>
+                    <option value="2.39:1 anamorphic">2.39:1 anamorphic</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Camera & Lens Settings */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'الكاميرا' : 'Camera'}</label>
+                  <input type="text" value={videoForm.camera} onChange={(e) => setVideoForm({ ...videoForm, camera: e.target.value })} placeholder="e.g. Red Komodo" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'العدسة' : 'Lens'}</label>
+                  <input type="text" value={videoForm.lens} onChange={(e) => setVideoForm({ ...videoForm, lens: e.target.value })} placeholder="e.g. 50mm f/1.2" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+              </div>
+
+              {/* Aperture & Shutter */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'فتحة العدسة' : 'Aperture (f-stop)'}</label>
+                  <input type="text" value={videoForm.f_stop} onChange={(e) => setVideoForm({ ...videoForm, f_stop: e.target.value })} placeholder="e.g. f/2.8" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'سرعة الغالق' : 'Shutter Speed'}</label>
+                  <input type="text" value={videoForm.shutter} onChange={(e) => setVideoForm({ ...videoForm, shutter: e.target.value })} placeholder="e.g. 1/50" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+              </div>
+
+              {/* Sort Order */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{t('admin.field.order')}</label>
+                <input type="number" required value={videoForm.display_order} onChange={(e) => setVideoForm({ ...videoForm, display_order: parseInt(e.target.value) || 0 })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+            </>
+          )}
+
+          {/* IMAGES FORM FIELDS */}
+          {activeSection === 'images' && (
+            <>
+              {/* Title (English) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'عنوان الصورة (إنجليزي)' : 'Photo Title (English)'}</label>
+                <input type="text" required value={photoForm.title} onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Title (Arabic) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'عنوان الصورة (عربي)' : 'Photo Title (Arabic)'}</label>
+                <input type="text" required value={photoForm.title_ar} onChange={(e) => setPhotoForm({ ...photoForm, title_ar: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none text-right" dir="rtl" />
+              </div>
+
+              {/* Category */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'التصنيف' : 'Category'}</label>
+                <select value={photoForm.category} onChange={(e) => setPhotoForm({ ...photoForm, category: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none">
+                  <option value="journalism">Photojournalism (الصحافة المصورة)</option>
+                  <option value="stories">Visual Stories (قصص بصرية)</option>
+                  <option value="portraits">Portraits (بورتريه)</option>
+                  <option value="life">Daily Life (الحياة اليومية)</option>
+                </select>
+              </div>
+
+              {/* Photo URL */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'رابط الصورة' : 'Photo Image URL'}</label>
+                <div className="flex gap-3">
+                  <input type="text" required value={photoForm.image_url} onChange={(e) => setPhotoForm({ ...photoForm, image_url: e.target.value })} className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono text-left" style={{ direction: 'ltr' }} />
+                  <label className="border border-gold/25 hover:border-gold px-4 py-3 text-xs font-mono tracking-widest text-gold hover:bg-gold/5 transition-colors cursor-pointer select-none flex items-center justify-center gap-1.5 shrink-0">
+                    {isUploading === 'photo' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    <span>{isRtl ? 'رفع صورة' : 'Upload'}</span>
+                    <input type="file" accept="image/*" className="hidden" disabled={isUploading !== null} onChange={(e) => handleImageUpload(e, 'photo')} />
+                  </label>
+                </div>
+              </div>
+
+              {/* Camera & Lens Settings */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'الكاميرا' : 'Camera'}</label>
+                  <input type="text" value={photoForm.camera} onChange={(e) => setPhotoForm({ ...photoForm, camera: e.target.value })} placeholder="e.g. Canon R6" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'العدسة' : 'Lens'}</label>
+                  <input type="text" value={photoForm.lens} onChange={(e) => setPhotoForm({ ...photoForm, lens: e.target.value })} placeholder="e.g. 24-70mm" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+              </div>
+
+              {/* Exposure & Date */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'بيانات التعريض' : 'Exposure Info'}</label>
+                  <input type="text" value={photoForm.exposure} onChange={(e) => setPhotoForm({ ...photoForm, exposure: e.target.value })} placeholder="e.g. 1/800s f/4 ISO 200" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'تاريخ الالتقاط' : 'Date Taken'}</label>
+                  <input type="text" value={photoForm.date} onChange={(e) => setPhotoForm({ ...photoForm, date: e.target.value })} placeholder="e.g. Oct 2023" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+              </div>
+
+              {/* Sort Order */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{t('admin.field.order')}</label>
+                <input type="number" required value={photoForm.display_order} onChange={(e) => setPhotoForm({ ...photoForm, display_order: parseInt(e.target.value) || 0 })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+            </>
+          )}
+
+          {/* DESIGNS FORM FIELDS */}
+          {activeSection === 'designs' && (
+            <>
+              {/* Title (English) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'عنوان التصميم (إنجليزي)' : 'Design Title (English)'}</label>
+                <input type="text" required value={designForm.title} onChange={(e) => setDesignForm({ ...designForm, title: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Title (Arabic) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'عنوان التصميم (عربي)' : 'Design Title (Arabic)'}</label>
+                <input type="text" required value={designForm.title_ar} onChange={(e) => setDesignForm({ ...designForm, title_ar: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none text-right" dir="rtl" />
+              </div>
+
+              {/* Category */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'التصنيف' : 'Category'}</label>
+                <select value={designForm.category} onChange={(e) => setDesignForm({ ...designForm, category: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none">
+                  <option value="social">Social Media Design (تصاميم السوشيال ميديا)</option>
+                  <option value="web">Web & UI Design (تصميم الويب والواجهات)</option>
+                  <option value="brand">Brand Identity & Logo (الهوية البصرية والشعارات)</option>
+                </select>
+              </div>
+
+              {/* Image URL */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'رابط الصورة' : 'Design Image URL'}</label>
+                <div className="flex gap-3">
+                  <input type="text" required value={designForm.image_url} onChange={(e) => setDesignForm({ ...designForm, image_url: e.target.value })} className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono text-left" style={{ direction: 'ltr' }} />
+                  <label className="border border-gold/25 hover:border-gold px-4 py-3 text-xs font-mono tracking-widest text-gold hover:bg-gold/5 transition-colors cursor-pointer select-none flex items-center justify-center gap-1.5 shrink-0">
+                    {isUploading === 'design' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    <span>{isRtl ? 'رفع صورة' : 'Upload'}</span>
+                    <input type="file" accept="image/*" className="hidden" disabled={isUploading !== null} onChange={(e) => handleImageUpload(e, 'design')} />
+                  </label>
+                </div>
+              </div>
+
+              {/* Software & Client */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'البرمجيات المستخدمة' : 'Software Used'}</label>
+                  <input type="text" value={designForm.software} onChange={(e) => setDesignForm({ ...designForm, software: e.target.value })} placeholder="e.g. Photoshop, Illustrator" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'اسم العميل' : 'Client Name'}</label>
+                  <input type="text" value={designForm.client} onChange={(e) => setDesignForm({ ...designForm, client: e.target.value })} placeholder="e.g. WHO" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+              </div>
+
+              {/* Year & Order */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'السنة' : 'Year'}</label>
+                  <input type="text" value={designForm.year} onChange={(e) => setDesignForm({ ...designForm, year: e.target.value })} placeholder="e.g. 2024" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{t('admin.field.order')}</label>
+                  <input type="number" required value={designForm.display_order} onChange={(e) => setDesignForm({ ...designForm, display_order: parseInt(e.target.value) || 0 })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* CLIENTS & TESTIMONIALS FORM FIELDS */}
+          {activeSection === 'clients' && (
+            <>
+              {/* Organization/Company (English) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'اسم المؤسسة/الشركة (إنجليزي)' : 'Organization/Company (English)'}</label>
+                <input type="text" required value={testimonialForm.company} onChange={(e) => setTestimonialForm({ ...testimonialForm, company: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Organization/Company (Arabic) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'اسم المؤسسة/الشركة (عربي)' : 'Organization/Company (Arabic)'}</label>
+                <input type="text" required value={testimonialForm.company_ar} onChange={(e) => setTestimonialForm({ ...testimonialForm, company_ar: e.target.value })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none text-right" dir="rtl" />
+              </div>
+
+              {/* Scope of Work (English) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'نطاق العمل المشترك (إنجليزي)' : 'Scope of Work (English)'}</label>
+                <input type="text" value={testimonialForm.scope} onChange={(e) => setTestimonialForm({ ...testimonialForm, scope: e.target.value })} placeholder="e.g. Video Production & Editing" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Scope of Work (Arabic) */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'نطاق العمل المشترك (عربي)' : 'Scope of Work (Arabic)'}</label>
+                <input type="text" value={testimonialForm.scope_ar} onChange={(e) => setTestimonialForm({ ...testimonialForm, scope_ar: e.target.value })} placeholder="مثال: إنتاج ومونتاج الفيديو" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none text-right" dir="rtl" />
+              </div>
+
+              {/* Achievement / Stat */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'الإنجاز / الإحصائية الرئيسية' : 'Key Achievement / Stat'}</label>
+                <input type="text" value={testimonialForm.achievement} onChange={(e) => setTestimonialForm({ ...testimonialForm, achievement: e.target.value })} placeholder="e.g. 50+ Campaign Videos, 10M+ Views" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Testimonial Quote */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'نص التوصية / الشهادة' : 'Testimonial Quote'}</label>
+                <textarea required rows={4} value={testimonialForm.testimonial} onChange={(e) => setTestimonialForm({ ...testimonialForm, testimonial: e.target.value })} placeholder={isRtl ? 'أدخل نص شهادة العميل هنا...' : 'Enter client quote here...'} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none resize-y" />
+              </div>
+
+              {/* Reviewer Name */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'اسم المقيّم / المسؤول' : 'Reviewer Name'}</label>
+                <input type="text" required value={testimonialForm.reviewer} onChange={(e) => setTestimonialForm({ ...testimonialForm, reviewer: e.target.value })} placeholder="e.g. John Doe, Communications Officer" className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
+
+              {/* Avatar Image URL */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{isRtl ? 'صورة المقيّم الشخصية / الشعار' : 'Avatar or Logo Image URL'}</label>
+                <div className="flex gap-3">
+                  <input type="text" value={testimonialForm.avatar_url} onChange={(e) => setTestimonialForm({ ...testimonialForm, avatar_url: e.target.value })} className="flex-1 bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none font-mono text-left" style={{ direction: 'ltr' }} />
+                  <label className="border border-gold/25 hover:border-gold px-4 py-3 text-xs font-mono tracking-widest text-gold hover:bg-gold/5 transition-colors cursor-pointer select-none flex items-center justify-center gap-1.5 shrink-0">
+                    {isUploading === 'testimonial' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    <span>{isRtl ? 'رفع صورة' : 'Upload'}</span>
+                    <input type="file" accept="image/*" className="hidden" disabled={isUploading !== null} onChange={(e) => handleImageUpload(e, 'testimonial')} />
+                  </label>
+                </div>
+              </div>
+
+              {/* Sort Order */}
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[9px] tracking-widest text-gold uppercase">{t('admin.field.order')}</label>
+                <input type="number" required value={testimonialForm.display_order} onChange={(e) => setTestimonialForm({ ...testimonialForm, display_order: parseInt(e.target.value) || 0 })} className="w-full bg-background border border-gold/15 focus:border-gold px-4 py-3 text-xs text-foreground outline-none transition-colors rounded-none" />
+              </div>
             </>
           )}
 
           {/* Action Row */}
-          <div className="border-t border-gold/10 pt-4 flex gap-4 mt-2">
+          <div className="sticky bottom-0 bg-dark-gray border-t border-gold/20 pt-4 pb-1 flex gap-4 mt-4 z-20">
             <button
               type="button"
               onClick={() => setIsFormModalOpen(false)}

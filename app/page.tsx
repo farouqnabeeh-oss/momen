@@ -1,19 +1,18 @@
 import React from 'react';
 import Navbar from '@/components/landing/Navbar';
 import Hero from '@/components/landing/Hero';
-import Experience from '@/components/landing/Experience';
-import Skills from '@/components/landing/Skills';
-import Gear from '@/components/landing/Gear';
-import Education from '@/components/landing/Education';
-import Contact from '@/components/landing/Contact';
+import ServicesGrid from '@/components/landing/ServicesGrid';
 import Footer from '@/components/landing/Footer';
+import HomeStats from '@/components/landing/HomeStats';
+import HomeFeatured from '@/components/landing/HomeFeatured';
+import HomeAbout from '@/components/landing/HomeAbout';
+import HomeCTA from '@/components/landing/HomeCTA';
 
 import { createClient } from '@/lib/supabaseServer';
 import { Profile, Experience as ExperienceType, Skill, Gear as GearType, Education as EducationType, Section } from '@/lib/types';
 
 // Force ISR revalidation every 60 seconds
 export const revalidate = 60;
-export const dynamic = 'force-static';
 
 // Fallback seed data if database is empty or connection fails
 const fallbackProfile: Profile = {
@@ -145,6 +144,8 @@ export default async function HomePage() {
   let education = fallbackEducation;
   let sections = fallbackSections;
 
+  let dbSectionsList: any[] = [];
+
   // Attempt to fetch live data from Supabase
   try {
     const supabase = await createClient();
@@ -160,113 +161,49 @@ export default async function HomePage() {
       profile = dbProfile;
     }
 
-    // Fetch experiences
-    const { data: dbExp, error: expErr } = await supabase
-      .from('experiences')
-      .select('*')
-      .order('display_order', { ascending: true });
-    
-    if (dbExp && dbExp.length > 0 && !expErr) {
-      experiences = dbExp;
-    }
-
-    // Fetch skills
-    const { data: dbSkills, error: skillsErr } = await supabase
-      .from('skills')
-      .select('*')
-      .order('display_order', { ascending: true });
-    
-    if (dbSkills && dbSkills.length > 0 && !skillsErr) {
-      skills = dbSkills;
-    }
-
-    // Fetch gear
-    const { data: dbGear, error: gearErr } = await supabase
-      .from('gear')
-      .select('*')
-      .order('display_order', { ascending: true });
-    
-    if (dbGear && dbGear.length > 0 && !gearErr) {
-      gear = dbGear;
-    }
-
-    // Fetch education
-    const { data: dbEdu, error: eduErr } = await supabase
-      .from('education')
-      .select('*')
-      .order('display_order', { ascending: true });
-    
-    if (dbEdu && dbEdu.length > 0 && !eduErr) {
-      education = dbEdu;
-    }
-
-    // Fetch sections order
-    const { data: dbSec, error: secErr } = await supabase
+    // Fetch sections custom styles
+    const { data: dbSecs } = await supabase
       .from('sections')
       .select('*')
       .order('display_order', { ascending: true });
     
-    if (dbSec && dbSec.length > 0 && !secErr) {
-      sections = dbSec;
+    if (dbSecs) {
+      dbSectionsList = dbSecs;
     }
   } catch (err) {
-    console.error('Supabase connection failed or environment is not configured. Falling back to built-in seed data.', err);
+    console.error('Failed to fetch data in HomePage', err);
   }
 
-  // Map each section ID to its component
-  const sectionComponents: Record<string, React.ReactNode> = {
-    experiences: <Experience key="experiences" items={experiences} />,
-    skills: <Skills key="skills" items={skills} />,
-    gear: <Gear key="gear" items={gear} />,
-    education: <Education key="education" items={education} />,
-    contact: (
-      <Contact
-        key="contact"
-        email={profile.email}
-        phone={profile.phone}
-        location={profile.location}
-        instagram={profile.instagram}
-      />
-    ),
-  };
+  // Removed the section rendering map because we are using a gateway layout now
 
-  // Sort sections based on display_order
-  const sortedSections = [...sections].sort((a, b) => a.display_order - b.display_order);
-
-  // Helper to adjust color brightness dynamically for hover states (e.g. gold hover)
-  const adjustColorBrightness = (hex: string, percent: number): string => {
-    try {
-      let num = parseInt(hex.replace("#", ""), 16),
-          amt = Math.round(2.55 * percent),
-          R = (num >> 16) + amt,
-          G = (num >> 8 & 0x00FF) + amt,
-          B = (num & 0x0000FF) + amt;
-      return "#" + (0x1000000 + (R < 255 ? R < 0 ? 0 : R : 255) * 0x10000 + (G < 255 ? G < 0 ? 0 : G : 255) * 0x100 + (B < 255 ? B < 0 ? 0 : B : 255)).toString(16).slice(1);
-    } catch {
-      return '#b39459';
+  // Build section-specific dynamic overrides (e.g. background-image, background-color, text-color, font-family)
+  const sectionStyles = dbSectionsList.map(sec => {
+    const rules: string[] = [];
+    if (sec.bg_color) rules.push(`background-color: ${sec.bg_color} !important;`);
+    if (sec.bg_image_url) rules.push(`background-image: url('${sec.bg_image_url}') !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important;`);
+    if (sec.text_color) {
+      rules.push(`color: ${sec.text_color} !important;`);
+      rules.push(`--foreground: ${sec.text_color} !important;`);
     }
-  };
-
-  const currentGold = profile.color_gold || '#c8a96e';
-  const currentBg = profile.color_bg || '#0a0a0a';
-  const currentFg = profile.color_fg || '#f0ece4';
-  const currentGoldHover = adjustColorBrightness(currentGold, -10);
+    if (sec.font_family) {
+      rules.push(`font-family: "${sec.font_family}", sans-serif !important;`);
+    }
+    if (rules.length > 0) {
+      // Standardize section IDs to match DOM IDs
+      let domId = sec.id;
+      if (domId === 'experiences') domId = 'experience';
+      if (domId === 'expertise') domId = 'expertise';
+      return `#${domId} { ${rules.join(' ')} }`;
+    }
+    return '';
+  }).filter(Boolean).join('\n');
 
   return (
     <>
-      {/* Dynamic Theme Color Injection */}
-      <style dangerouslySetInnerHTML={{ __html: `
-        :root {
-          --background: ${currentBg} !important;
-          --foreground: ${currentFg} !important;
-          --gold: ${currentGold} !important;
-          --gold-hover: ${currentGoldHover} !important;
-        }
-        body {
-          background-color: ${currentBg} !important;
-          color: ${currentFg} !important;
-        }
-      `}} />
+      {/* Dynamic Section Level Style Injection */}
+      {sectionStyles && (
+        <style dangerouslySetInnerHTML={{ __html: sectionStyles }} />
+      )}
 
       {/* Navigation */}
       <Navbar />
@@ -284,11 +221,20 @@ export default async function HomePage() {
           photo_url={profile.photo_url}
         />
 
-        {/* Dynamic Sorted Sections */}
-        {sortedSections.map((section) => {
-          if (!section.is_visible) return null;
-          return sectionComponents[section.id] || null;
-        })}
+        {/* Cinematic Statistics Section */}
+        <HomeStats />
+
+        {/* Featured Work / Showcases */}
+        <HomeFeatured />
+
+        {/* Bio / About Section */}
+        <HomeAbout bio={profile.bio} photo_url={profile.photo_url} />
+
+        {/* Services Grid acts as the Gateway to dynamic pages */}
+        <ServicesGrid />
+
+        {/* Call to Action */}
+        <HomeCTA />
       </main>
 
       {/* Footer */}
