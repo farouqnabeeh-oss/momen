@@ -151,18 +151,22 @@ USING (bucket_id = 'portfolio');
 
 
 -- =========================================================================
--- 9. ADD CUSTOM THEME COLOR COLUMNS TO PROFILE TABLE FOR SYSTEM STYLE CONTROL
+-- 9. ADD CUSTOM THEME COLOR + FONT COLUMNS TO PROFILE TABLE
 -- =========================================================================
 ALTER TABLE profile 
-ADD COLUMN IF NOT EXISTS color_gold TEXT DEFAULT '#c8a96e',
-ADD COLUMN IF NOT EXISTS color_bg TEXT DEFAULT '#0a0a0a',
-ADD COLUMN IF NOT EXISTS color_fg TEXT DEFAULT '#f0ece4';
+ADD COLUMN IF NOT EXISTS color_gold TEXT DEFAULT '#8E7544',
+ADD COLUMN IF NOT EXISTS color_bg TEXT DEFAULT '#FAF8F5',
+ADD COLUMN IF NOT EXISTS color_fg TEXT DEFAULT '#1A1614',
+ADD COLUMN IF NOT EXISTS font_heading TEXT DEFAULT 'Cormorant Garamond',
+ADD COLUMN IF NOT EXISTS font_body TEXT DEFAULT 'Space Grotesk';
 
--- Seed default colors for the existing profile record
+-- Seed default theme values for the existing profile record
 UPDATE profile 
 SET 
-  color_gold = COALESCE(color_gold, '#c8a96e'),
-  color_bg = COALESCE(color_bg, '#0a0a0a'),
-  color_fg = COALESCE(color_fg, '#f0ece4')
+  color_gold = COALESCE(color_gold, '#8E7544'),
+  color_bg = COALESCE(color_bg, '#FAF8F5'),
+  color_fg = COALESCE(color_fg, '#1A1614'),
+  font_heading = COALESCE(font_heading, 'Cormorant Garamond'),
+  font_body = COALESCE(font_body, 'Space Grotesk')
 WHERE id = (SELECT id FROM profile LIMIT 1);
 

@@ -11,7 +11,7 @@ export default function HomeAbout({ bio, photo_url }: HomeAboutProps) {
   const photo = photo_url || 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=1200&auto=format&fit=crop';
 
   return (
-    <section className="py-32 px-6 bg-[#050505] relative border-b border-white/5 overflow-hidden">
+    <section className="py-32 px-6 bg-background relative border-b border-[var(--border-tone)] overflow-hidden">
       
       {/* Background ambient lighting */}
       <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-gold/3 rounded-full blur-[100px] pointer-events-none" />

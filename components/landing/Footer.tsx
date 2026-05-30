@@ -8,7 +8,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-background border-t border-gold/10 py-12 px-6 relative overflow-hidden select-none">
+    <footer className="bg-background border-t border-[var(--border-tone)] py-12 px-6 relative overflow-hidden select-none">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
         
         {/* Left Branding */}

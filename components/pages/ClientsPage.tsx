@@ -79,7 +79,7 @@ export default function ClientsPage() {
           .order('display_order', { ascending: true });
         
         if (data && data.length > 0 && !error) {
-          setClients(data.map((item: any, idx: number) => ({
+          setClients(data.map((item: any) => ({
             company: item.company || '',
             company_ar: item.company_ar || '',
             scope: item.scope || item.scope_en || '',
@@ -102,7 +102,7 @@ export default function ClientsPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#040404] text-white pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
+      <main className="min-h-screen bg-background text-foreground pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
         
         {/* Ambient Backlight */}
         <div className="absolute top-1/3 left-1/3 w-[600px] h-[600px] bg-gold/5 rounded-full blur-[150px] pointer-events-none opacity-40" />
@@ -110,7 +110,7 @@ export default function ClientsPage() {
         <div className="max-w-6xl mx-auto relative z-10">
 
           {/* PAGE HEADER */}
-          <div className="border-b border-white/5 pb-16 mb-20">
+          <div className="border-b border-[var(--border-tone)] pb-16 mb-20">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-[1px] bg-gold" />
               <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase">GLOBAL TRUST</span>
@@ -118,7 +118,7 @@ export default function ClientsPage() {
             <h1 className="font-serif text-5xl md:text-8xl font-light tracking-wide uppercase leading-none mb-6">
               Media Partners
             </h1>
-            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-white/40 uppercase">
+            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-foreground/40 uppercase">
               Trusted by international media organizations & humanitarian networks
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function ClientsPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 1.2, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="group border border-white/5 bg-zinc-950/40 backdrop-blur-md p-8 md:p-12 hover:border-gold/30 transition-all duration-500 relative"
+                  className="group border border-[var(--border-tone)] bg-dark-gray/20 backdrop-blur-md p-8 md:p-12 hover:border-gold/30 transition-all duration-500 relative"
                 >
                   {/* Visual corners */}
                   <div className="absolute top-0 left-0 w-3 h-[1px] bg-gold group-hover:w-8 transition-all duration-500" />
@@ -160,40 +160,40 @@ export default function ClientsPage() {
                       </span>
                       
                       {client.avatar_url && (
-                        <div className="w-16 h-16 rounded-full overflow-hidden border border-gold/25 mb-4 bg-zinc-900 flex items-center justify-center">
+                        <div className="w-16 h-16 rounded-full overflow-hidden border border-gold/25 mb-4 bg-dark-gray flex items-center justify-center">
                           <img src={client.avatar_url} alt={client.company} className="w-full h-full object-cover" />
                         </div>
                       )}
 
-                      <h2 className="font-serif text-2xl md:text-3xl text-white group-hover:text-gold transition-colors duration-500 font-light">
+                      <h2 className="font-serif text-2xl md:text-3xl text-foreground group-hover:text-gold transition-colors duration-500 font-light">
                         {client.company}
                       </h2>
                       {client.company_ar && (
-                        <p className="font-serif text-base text-white/40 font-light mt-1.5" dir="rtl">
+                        <p className="font-serif text-base text-foreground/40 font-light mt-1.5" dir="rtl">
                           {client.company_ar}
                         </p>
                       )}
 
-                      <div className="mt-8 flex flex-col gap-4 font-mono text-[9px] tracking-wider text-white/50">
+                      <div className="mt-8 flex flex-col gap-4 font-mono text-[9px] tracking-wider text-foreground/50">
                         {client.scope && (
                           <div className="flex items-center gap-3">
                             <Briefcase className="w-3.5 h-3.5 text-gold/60 shrink-0" />
-                            <span>SCOPE: <strong className="text-white/80">{client.scope}</strong></span>
+                            <span>SCOPE: <strong className="text-foreground/80">{client.scope}</strong></span>
                           </div>
                         )}
                         {client.achievement && (
                           <div className="flex items-center gap-3">
                             <Award className="w-3.5 h-3.5 text-gold/60 shrink-0" />
-                            <span>RECORD: <strong className="text-white/80">{client.achievement}</strong></span>
+                            <span>RECORD: <strong className="text-foreground/80">{client.achievement}</strong></span>
                           </div>
                         )}
                       </div>
                     </div>
 
                     {/* Right Column: Narrative Testimonial */}
-                    <div className="lg:col-span-7 border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-10">
+                    <div className="lg:col-span-7 border-t lg:border-t-0 lg:border-l border-[var(--border-tone)] pt-6 lg:pt-0 lg:pl-10">
                       <MessageSquare className="w-6 h-6 text-gold/40 mb-4" />
-                      <p className="font-serif text-base sm:text-lg italic text-white/80 leading-relaxed font-light">
+                      <p className="font-serif text-base sm:text-lg italic text-foreground/80 leading-relaxed font-light">
                         "{client.testimonial}"
                       </p>
                       <div className="mt-6 flex items-center gap-3">
@@ -211,18 +211,18 @@ export default function ClientsPage() {
           )}
 
           {/* CHARTER OF CONDUCT */}
-          <div className="border border-white/5 bg-[#080808]/40 backdrop-blur-md p-10 md:p-14 text-center max-w-3xl mx-auto flex flex-col items-center gap-6 relative">
+          <div className="border border-[var(--border-tone)] bg-dark-gray/30 backdrop-blur-md p-10 md:p-14 text-center max-w-3xl mx-auto flex flex-col items-center gap-6 relative">
             <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-gold/5 via-gold/30 to-gold/5" />
             
             <ShieldCheck className="w-12 h-12 text-gold" />
-            <h3 className="font-serif text-2xl md:text-3xl font-light text-white tracking-wide">
+            <h3 className="font-serif text-2xl md:text-3xl font-light text-foreground tracking-wide">
               Journalistic Integrity & Safety Standards
             </h3>
-            <p className="font-sans text-white/60 text-sm leading-relaxed max-w-xl font-light">
+            <p className="font-sans text-foreground/60 text-sm leading-relaxed max-w-xl font-light">
               Operating inside complex media landscapes requires complete compliance with international press rules, respect for visual ethics, and safety procedures. We maintain high standards in footage handling, metadata logging, and source protection.
             </p>
             
-            <div className="flex flex-wrap justify-center gap-6 mt-4 font-mono text-[8px] tracking-[0.25em] text-white/40 uppercase">
+            <div className="flex flex-wrap justify-center gap-6 mt-4 font-mono text-[8px] tracking-[0.25em] text-foreground/40 uppercase">
               <span className="flex items-center gap-2">
                 <CheckCircle className="w-3 h-3 text-gold" />
                 <span>ACCURACY VERIFIED</span>

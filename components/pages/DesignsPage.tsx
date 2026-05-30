@@ -120,7 +120,7 @@ export default function DesignsPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#040404] text-white pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
+      <main className="min-h-screen bg-background text-foreground pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
         
         {/* Backdrop Glow */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gold/3 rounded-full blur-[150px] pointer-events-none opacity-40" />
@@ -128,7 +128,7 @@ export default function DesignsPage() {
         <div className="max-w-6xl mx-auto relative z-10">
 
           {/* PAGE HEADER */}
-          <div className="border-b border-white/5 pb-16 mb-16">
+          <div className="border-b border-[var(--border-tone)] pb-16 mb-16">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-[1px] bg-gold" />
               <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase">DESIGN SHOWCASE</span>
@@ -136,13 +136,13 @@ export default function DesignsPage() {
             <h1 className="font-serif text-5xl md:text-8xl font-light tracking-wide uppercase leading-none mb-6">
               Graphic Exhibits
             </h1>
-            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-white/40 uppercase">
+            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-foreground/40 uppercase">
               Explore custom social templates, editorial brochures, mockups, and front-end code bases
             </p>
           </div>
 
           {/* FILTER TABS */}
-          <div className="flex flex-wrap gap-4 mb-16 border-b border-white/5 pb-8">
+          <div className="flex flex-wrap gap-4 mb-16 border-b border-[var(--border-tone)] pb-8">
             {(['all', 'social', 'web', 'brand'] as const).map((cat) => (
               <button
                 key={cat}
@@ -150,7 +150,7 @@ export default function DesignsPage() {
                 className={`px-6 py-2.5 font-mono text-[9px] tracking-[0.25em] uppercase border transition-all duration-300 cursor-pointer ${
                   filter === cat 
                     ? 'border-gold text-gold bg-gold/5' 
-                    : 'border-white/10 text-white/40 hover:text-white hover:border-white'
+                    : 'border-[var(--border-tone)] text-foreground/40 hover:text-foreground hover:border-foreground'
                 }`}
               >
                 {cat === 'all' ? 'All Works' : cat === 'social' ? 'Social Layouts' : cat === 'web' ? 'Web Dev & Design' : 'Branding'}
@@ -177,14 +177,14 @@ export default function DesignsPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 1, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className="group border border-white/5 bg-[#080808]/40 p-6 flex flex-col gap-6 relative overflow-hidden"
+                  className="group border border-[var(--border-tone)] bg-dark-gray/20 p-6 flex flex-col gap-6 relative overflow-hidden"
                 >
                   {/* Tech Outlines */}
                   <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-gold/25 group-hover:border-gold transition-colors" />
                   <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-gold/25 group-hover:border-gold transition-colors" />
 
                   {/* Aspect 4:3 Image Container */}
-                  <div className="aspect-[4/3] overflow-hidden bg-zinc-950 border border-white/5 relative">
+                  <div className="aspect-[4/3] overflow-hidden bg-background border border-[var(--border-tone)] relative">
                     {/* Grid Lines HUD on Hover */}
                     <div className="absolute inset-0 z-20 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-black/60 flex items-center justify-center">
                       <PenTool className="w-8 h-8 text-gold" />
@@ -201,24 +201,24 @@ export default function DesignsPage() {
                   <div className="flex flex-col gap-2.5 mt-2">
                     <div className="flex justify-between items-center font-mono text-[7px] tracking-[0.25em] text-gold uppercase">
                       <span>{design.categoryLabel}</span>
-                      <span className="text-white/40">{design.year}</span>
+                      <span className="text-foreground/40">{design.year}</span>
                     </div>
                     
-                    <h3 className="font-serif text-xl font-light text-white group-hover:text-gold transition-colors duration-500">
+                    <h3 className="font-serif text-xl font-light text-foreground group-hover:text-gold transition-colors duration-500">
                       {design.title}
                     </h3>
                     
                     {design.title_ar && (
-                      <p className="font-serif text-sm text-white/40 mt-1" dir="rtl">
+                      <p className="font-serif text-sm text-foreground/45 mt-1" dir="rtl">
                         {design.title_ar}
                       </p>
                     )}
                     
                     {/* Metadata spec parameters */}
-                    <div className="border-t border-white/5 pt-4 mt-3 flex flex-col gap-2 font-mono text-[8px] tracking-wider text-white/40 uppercase">
+                    <div className="border-t border-[var(--border-tone)] pt-4 mt-3 flex flex-col gap-2 font-mono text-[8px] tracking-wider text-foreground/40 uppercase">
                       <div className="flex justify-between">
                         <span>CLIENT</span>
-                        <strong className="text-white/60 font-normal">{design.client}</strong>
+                        <strong className="text-foreground/70 font-normal">{design.client}</strong>
                       </div>
                       <div className="flex justify-between">
                         <span>TOOLSTACK</span>

@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -11,9 +11,21 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   title: string;
   message: string;
+  confirmText?: string;
+  cancelText?: string;
+  isSaving?: boolean;
 }
 
-export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, message }: ConfirmDialogProps) {
+export default function ConfirmDialog({ 
+  isOpen, 
+  onClose, 
+  onConfirm, 
+  title, 
+  message,
+  confirmText = 'Delete',
+  cancelText = 'Cancel',
+  isSaving = false 
+}: ConfirmDialogProps) {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -57,17 +69,22 @@ export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, messa
             {/* Action Buttons Row */}
             <div className="flex gap-4">
               <button
+                type="button"
+                disabled={isSaving}
                 onClick={onClose}
-                className="flex-1 bg-transparent hover:bg-white/5 border border-gold/20 hover:border-gold font-mono text-[10px] tracking-widest uppercase py-3 transition-colors duration-300 rounded-none text-foreground/80 hover:text-foreground"
+                className="flex-1 bg-transparent hover:bg-white/5 border border-gold/20 hover:border-gold font-mono text-[10px] tracking-widest uppercase py-3 transition-colors duration-300 rounded-none text-foreground/80 hover:text-foreground disabled:opacity-40"
               >
-                Cancel
+                {cancelText}
               </button>
               
               <button
+                type="button"
+                disabled={isSaving}
                 onClick={onConfirm}
-                className="flex-1 bg-red-500/80 hover:bg-red-500 text-background border border-red-500 font-mono text-[10px] tracking-widest uppercase py-3 transition-colors duration-300 rounded-none font-bold"
+                className="flex-1 bg-red-500/80 hover:bg-red-500 text-background border border-red-500 font-mono text-[10px] tracking-widest uppercase py-3 transition-colors duration-300 rounded-none font-bold disabled:opacity-40 flex items-center justify-center gap-1.5"
               >
-                Delete
+                {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{confirmText}</span>
               </button>
             </div>
           </motion.div>

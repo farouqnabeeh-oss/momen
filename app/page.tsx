@@ -9,7 +9,7 @@ import HomeAbout from '@/components/landing/HomeAbout';
 import HomeCTA from '@/components/landing/HomeCTA';
 
 import { createClient } from '@/lib/supabaseServer';
-import { Profile, Experience as ExperienceType, Skill, Gear as GearType, Education as EducationType, Section } from '@/lib/types';
+import { Profile, Experience as ExperienceType, Skill, Gear as GearType, Education as EducationType, Section, FeaturedWork, HomepageSection } from '@/lib/types';
 
 // Force ISR revalidation every 60 seconds
 export const revalidate = 60;
@@ -29,122 +29,25 @@ const fallbackProfile: Profile = {
   location_ar: 'البريج، غزة، الأراضي الفلسطينية المستقلة',
   instagram: '@momen__sameer',
   photo_url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=600&auto=format&fit=crop',
-  color_gold: '#c8a96e',
-  color_bg: '#0a0a0a',
-  color_fg: '#f0ece4',
+  color_gold: '#8E7544',
+  color_bg: '#FAF8F5',
+  color_fg: '#1A1614',
   updated_at: new Date().toISOString(),
 };
 
-const fallbackExperiences: ExperienceType[] = [
-  { 
-    id: '1', 
-    company: 'Al Jazeera Mubasher', 
-    company_ar: 'الجزيرة مباشر',
-    role: 'Videographer during Gaza War. Captured high-quality conflict zone footage, collaborated with journalists for broadcast/digital platforms, and ensured accurate, ethical representation.', 
-    role_ar: 'مصور صحفي ميداني خلال حرب غزة. التقاط لقطات عالية الجودة لمناطق الصراع، والتعاون مع الصحفيين للبث التلفزيوني والمنصات الرقمية، وضمان التمثيل الأخلاقي والدقيق للأحداث.',
-    year: '2023', 
-    display_order: 1, 
-    created_at: '',
-    image_url: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=400&auto=format&fit=crop'
-  },
-  { 
-    id: '2', 
-    company: 'World Health Organization (WHO)', 
-    company_ar: 'منظمة الصحة العالمية',
-    role: 'Videographer during Gaza War. Documented humanitarian efforts under challenging conditions to highlight conflict impact on health services and civilians.', 
-    role_ar: 'مصور وثائقي ميداني خلال حرب غزة. توثيق الجهود الإنسانية والطبية تحت ظروف صعبة لتسليط الضوء على آثار الحرب على الخدمات الصحية والمدنيين.',
-    year: '2023', 
-    display_order: 2, 
-    created_at: '',
-    image_url: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=400&auto=format&fit=crop'
-  },
-  { 
-    id: '3', 
-    company: 'Al-Manara Media Company', 
-    company_ar: 'شركة المنارة للإعلام',
-    role: 'Videographer & Editor during the 2024 War.', 
-    role_ar: 'مصور ومحرر فيديو ميداني خلال حرب 2024.',
-    year: '2024', 
-    display_order: 3, 
-    created_at: '',
-    image_url: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=400&auto=format&fit=crop'
-  },
-  { 
-    id: '4', 
-    company: 'The Islamic University of Gaza', 
-    company_ar: 'الجامعة الإسلامية بغزة',
-    role: 'Filmmaker and Event Photographer. Documented key campus events and filmed institutional promotional content.', 
-    role_ar: 'صانع أفلام ومصور فعاليات الجامعة. توثيق الفعاليات الأكاديمية وصناعة المحتوى الترويجي والوثائقي للمؤسسة.',
-    year: '2023', 
-    display_order: 4, 
-    created_at: '',
-    image_url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=400&auto=format&fit=crop'
-  },
-  { 
-    id: '5', 
-    company: 'Cinta Gaza Malaysia', 
-    company_ar: 'جمعية سينتا غزة ماليزيا',
-    role: 'Photographer and Documentarian. Covered field activities, created cinematic promos, and prepared production storyboards.', 
-    role_ar: 'مصور وموثق ميداني للأنشطة الإنسانية. تغطية المشاريع الميدانية، صناعة الإعلانات المرئية السينمائية، وإعداد مخططات القصة الإنتاجية.',
-    year: '2023', 
-    display_order: 5, 
-    created_at: '' 
-  },
-];
-
-const fallbackSkills: Skill[] = [
-  { name: 'Video Editing', name_ar: 'مونتاج وتحرير الفيديو' },
-  { name: 'Photo Editing', name_ar: 'تعديل ومعالجة الصور' },
-  { name: 'Documentary Filmmaking', name_ar: 'صناعة الأفلام الوثائقية' },
-  { name: 'Camera Operation', name_ar: 'تشغيل وإدارة الكاميرات' },
-  { name: 'Camera Equipment', name_ar: 'معدات التصوير والملحقات' },
-  { name: 'Camera Interfaces', name_ar: 'واجهات الكاميرات الفنية' },
-  { name: 'Storyboarding', name_ar: 'تخطيط ورسم سيناريو القصة' },
-  { name: 'Graphical Editing', name_ar: 'التصميم الجرافيكي المرئي' },
-  { name: 'Adobe Photoshop', name_ar: 'أدوبي فوتوشوب' },
-  { name: 'Adobe InDesign', name_ar: 'أدوبي إن ديزاين' },
-  { name: 'Adobe Dreamweaver', name_ar: 'أدوبي دريم ويفر' },
-  { name: 'Social Media', name_ar: 'إدارة منصات التواصل الاجتماعي' },
-  { name: 'Facebook', name_ar: 'فيسبوك' },
-  { name: 'Microsoft Office', name_ar: 'مايكروسوفت أوفيس' },
-  { name: 'Organizational and Planning Skills', name_ar: 'مهارات التنظيم والتخطيط الفني' }
-].map((s, i) => ({ id: String(i), name: s.name, name_ar: s.name_ar, display_order: i + 1 }));
-
-const fallbackGear: GearType[] = [
-  { id: '1', category: 'camera', name: 'Canon R6', name_ar: 'كانون R6', display_order: 1 },
-  { id: '2', category: 'camera', name: 'Canon 5D Mark IV', name_ar: 'كانون 5D Mark IV', display_order: 2 },
-  { id: '3', category: 'lens', name: 'Canon 16–35mm', name_ar: 'عدسة كانون 16–35mm', display_order: 3 },
-  { id: '4', category: 'lens', name: 'Canon 24–105mm', name_ar: 'عدسة كانون 24–105mm', display_order: 4 },
-  { id: '5', category: 'lens', name: 'Canon 70–200mm', name_ar: 'عدسة كانون 70–200mm', display_order: 5 },
-  { id: '6', category: 'lens', name: 'Sigma 24mm f/1.4', name_ar: 'عدسة سيجما 24mm f/1.4', display_order: 6 },
-  { id: '7', category: 'lens', name: 'Sigma 50mm f/1.4', name_ar: 'عدسة سيجما 50mm f/1.4', display_order: 7 },
-  { id: '8', category: 'lens', name: 'Sigma 85mm f/1.4', name_ar: 'عدسة سيجما 85mm f/1.4', display_order: 8 },
-  { id: '9', category: 'other', name: 'Rode Wireless Mic', name_ar: 'ميكروفون رود لاسلكي', display_order: 9 },
-  { id: '10', category: 'other', name: 'DJI Ronin RS2 Pro', name_ar: 'مانع اهتزاز دي جي آي رونين RS2 برو', display_order: 10 },
-  { id: '11', category: 'other', name: 'DJI Ronin S', name_ar: 'مانع اهتزاز دي جي آي رونين S', display_order: 11 },
-];
-
-const fallbackEducation: EducationType[] = [
-  { id: '1', institution: 'Palestine Technical College', institution_ar: 'كلية فلسطين التقنية', field: 'Multimedia', field_ar: 'الوسائط المتعددة (تكنولوجيا الإعلام)', year_start: '2017', year_end: '2019', display_order: 1 },
-];
-
-const fallbackSections: Section[] = [
-  { id: 'experiences', name: 'Experience', name_ar: 'الخبرات المهنية', display_order: 1, is_visible: true },
-  { id: 'skills', name: 'Skills', name_ar: 'المهارات الفنية', display_order: 2, is_visible: true },
-  { id: 'gear', name: 'Gear', name_ar: 'المعدات والأدوات', display_order: 3, is_visible: true },
-  { id: 'education', name: 'Education', name_ar: 'المسيرة التعليمية', display_order: 4, is_visible: true },
-  { id: 'contact', name: 'Contact', name_ar: 'اتصل بي', display_order: 5, is_visible: true },
+const defaultHomeSections: HomepageSection[] = [
+  { id: 'hero', name: 'Hero Banner', display_order: 1, is_visible: true },
+  { id: 'stats', name: 'Cinematic Statistics', display_order: 2, is_visible: true },
+  { id: 'featured', name: 'Featured Work', display_order: 3, is_visible: true },
+  { id: 'about', name: 'About / Bio', display_order: 4, is_visible: true },
+  { id: 'services', name: 'Expertise / Services', display_order: 5, is_visible: true },
+  { id: 'cta', name: 'Call to Action', display_order: 6, is_visible: true },
 ];
 
 export default async function HomePage() {
   let profile = fallbackProfile;
-  let experiences = fallbackExperiences;
-  let skills = fallbackSkills;
-  let gear = fallbackGear;
-  let education = fallbackEducation;
-  let sections = fallbackSections;
-
-  let dbSectionsList: any[] = [];
+  let homeSections = defaultHomeSections;
+  let featuredWorks: FeaturedWork[] = [];
 
   // Attempt to fetch live data from Supabase
   try {
@@ -161,80 +64,82 @@ export default async function HomePage() {
       profile = dbProfile;
     }
 
-    // Fetch sections custom styles
+    // Fetch featured works
+    const { data: dbWorks } = await supabase
+      .from('featured_works')
+      .select('*')
+      .eq('is_visible', true)
+      .order('display_order', { ascending: true });
+    
+    if (dbWorks && dbWorks.length > 0) {
+      featuredWorks = dbWorks;
+    }
+
+    // Fetch sections order
     const { data: dbSecs } = await supabase
       .from('sections')
       .select('*')
       .order('display_order', { ascending: true });
     
-    if (dbSecs) {
-      dbSectionsList = dbSecs;
+    if (dbSecs && dbSecs.length > 0) {
+      // Filter out only the valid homepage section keys
+      const validKeys = ['hero', 'stats', 'featured', 'about', 'services', 'cta'];
+      const filteredSecs = dbSecs.filter((sec: any) => validKeys.includes(sec.id));
+      
+      if (filteredSecs.length > 0) {
+        homeSections = filteredSecs.map((sec: any) => ({
+          id: sec.id,
+          name: sec.name,
+          name_ar: sec.name_ar,
+          display_order: sec.display_order,
+          is_visible: sec.is_visible ?? true,
+        }));
+      }
     }
   } catch (err) {
     console.error('Failed to fetch data in HomePage', err);
   }
 
-  // Removed the section rendering map because we are using a gateway layout now
-
-  // Build section-specific dynamic overrides (e.g. background-image, background-color, text-color, font-family)
-  const sectionStyles = dbSectionsList.map(sec => {
-    const rules: string[] = [];
-    if (sec.bg_color) rules.push(`background-color: ${sec.bg_color} !important;`);
-    if (sec.bg_image_url) rules.push(`background-image: url('${sec.bg_image_url}') !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important;`);
-    if (sec.text_color) {
-      rules.push(`color: ${sec.text_color} !important;`);
-      rules.push(`--foreground: ${sec.text_color} !important;`);
-    }
-    if (sec.font_family) {
-      rules.push(`font-family: "${sec.font_family}", sans-serif !important;`);
-    }
-    if (rules.length > 0) {
-      // Standardize section IDs to match DOM IDs
-      let domId = sec.id;
-      if (domId === 'experiences') domId = 'experience';
-      if (domId === 'expertise') domId = 'expertise';
-      return `#${domId} { ${rules.join(' ')} }`;
-    }
-    return '';
-  }).filter(Boolean).join('\n');
-
   return (
     <>
-      {/* Dynamic Section Level Style Injection */}
-      {sectionStyles && (
-        <style dangerouslySetInnerHTML={{ __html: sectionStyles }} />
-      )}
-
       {/* Navigation */}
       <Navbar />
 
-      {/* Main Page Sections */}
+      {/* Main Page Sections - Rendered dynamically in user-defined order */}
       <main className="flex-grow">
-        {/* Hero Section (Always on top) */}
-        <Hero
-          name={profile.name}
-          name_ar={profile.name_ar}
-          title={profile.title}
-          title_ar={profile.title_ar}
-          bio={profile.bio}
-          bio_ar={profile.bio_ar}
-          photo_url={profile.photo_url}
-        />
-
-        {/* Cinematic Statistics Section */}
-        <HomeStats />
-
-        {/* Featured Work / Showcases */}
-        <HomeFeatured />
-
-        {/* Bio / About Section */}
-        <HomeAbout bio={profile.bio} photo_url={profile.photo_url} />
-
-        {/* Services Grid acts as the Gateway to dynamic pages */}
-        <ServicesGrid />
-
-        {/* Call to Action */}
-        <HomeCTA />
+        {homeSections.map((sec) => {
+          if (!sec.is_visible) return null;
+          switch (sec.id) {
+            case 'hero':
+              return (
+                <Hero
+                  key="hero"
+                  name={profile.name}
+                  name_ar={profile.name_ar}
+                  title={profile.title}
+                  title_ar={profile.title_ar}
+                  bio={profile.bio}
+                  bio_ar={profile.bio_ar}
+                  photo_url={profile.photo_url}
+                  hero_bg_url={profile.hero_bg_url}
+                  hero_fg_url={profile.hero_fg_url}
+                  hero_bg_opacity={Number(profile.hero_bg_opacity ?? 0.20)}
+                />
+              );
+            case 'stats':
+              return <HomeStats key="stats" />;
+            case 'featured':
+              return <HomeFeatured key="featured" works={featuredWorks} />;
+            case 'about':
+              return <HomeAbout key="about" bio={profile.bio} photo_url={profile.photo_url} />;
+            case 'services':
+              return <ServicesGrid key="services" />;
+            case 'cta':
+              return <HomeCTA key="cta" />;
+            default:
+              return null;
+          }
+        })}
       </main>
 
       {/* Footer */}

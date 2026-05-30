@@ -48,7 +48,7 @@ export default function ContactPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#040404] text-white pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
+      <main className="min-h-screen bg-background text-foreground pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
         
         {/* Glow backlight */}
         <div className="absolute top-1/3 right-1/4 w-[600px] h-[600px] bg-gold/5 rounded-full blur-[150px] pointer-events-none opacity-40" />
@@ -56,7 +56,7 @@ export default function ContactPage() {
         <div className="max-w-6xl mx-auto relative z-10">
 
           {/* PAGE HEADER */}
-          <div className="border-b border-white/5 pb-16 mb-20">
+          <div className="border-b border-[var(--border-tone)] pb-16 mb-20">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-[1px] bg-gold" />
               <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase">COMMISSION DECK</span>
@@ -64,7 +64,7 @@ export default function ContactPage() {
             <h1 className="font-serif text-5xl md:text-8xl font-light tracking-wide uppercase leading-none mb-6">
               Initiate Project
             </h1>
-            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-white/40 uppercase">
+            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-foreground/40 uppercase">
               Establish contact for commissions, documentary shoots, or visual design projects
             </p>
           </div>
@@ -75,10 +75,10 @@ export default function ContactPage() {
             <div className="lg:col-span-5 flex flex-col gap-10">
               
               <div>
-                <h2 className="font-serif text-3xl font-light text-white leading-tight mb-4">
+                <h2 className="font-serif text-3xl font-light text-foreground leading-tight mb-4">
                   "Visual storytelling is the ultimate witness to history."
                 </h2>
-                <p className="font-sans text-white/55 leading-relaxed text-sm font-light">
+                <p className="font-sans text-foreground/65 leading-relaxed text-sm font-light">
                   For immediate camera operations, media consultations, post-production editing, or web platform commissions, feel free to use the encrypted channel or reach out directly.
                 </p>
               </div>
@@ -86,35 +86,35 @@ export default function ContactPage() {
               <div className="w-12 h-[1px] bg-gold/30" />
 
               {/* Encrypted link tags */}
-              <div className="flex flex-col gap-5 font-mono text-[10px] tracking-wider text-white/50">
+              <div className="flex flex-col gap-5 font-mono text-[10px] tracking-wider text-foreground/50">
                 
                 <a 
                   href="mailto:momensameer1998@gmail.com" 
-                  className="flex items-center gap-5 border border-white/5 bg-[#080808]/40 hover:border-gold/30 p-5 transition-all duration-300"
+                  className="flex items-center gap-5 border border-[var(--border-tone)] bg-dark-gray/30 hover:border-gold/30 p-5 transition-all duration-300"
                 >
                   <Mail className="w-4 h-4 text-gold shrink-0" />
                   <div>
-                    <span className="text-[7px] text-white/30 block tracking-widest uppercase">DIRECT EMAIL</span>
-                    <span className="text-white hover:underline">momensameer1998@gmail.com</span>
+                    <span className="text-[7px] text-foreground/30 block tracking-widest uppercase">DIRECT EMAIL</span>
+                    <span className="text-foreground hover:underline">momensameer1998@gmail.com</span>
                   </div>
                 </a>
 
                 <a 
                   href="tel:+970594092650" 
-                  className="flex items-center gap-5 border border-white/5 bg-[#080808]/40 hover:border-gold/30 p-5 transition-all duration-300"
+                  className="flex items-center gap-5 border border-[var(--border-tone)] bg-dark-gray/30 hover:border-gold/30 p-5 transition-all duration-300"
                 >
                   <Phone className="w-4 h-4 text-gold shrink-0" />
                   <div>
-                    <span className="text-[7px] text-white/30 block tracking-widest uppercase">SECURE CELLULAR</span>
-                    <span className="text-white hover:underline">(+970) 594092650</span>
+                    <span className="text-[7px] text-foreground/30 block tracking-widest uppercase">SECURE CELLULAR</span>
+                    <span className="text-foreground hover:underline">(+970) 594092650</span>
                   </div>
                 </a>
 
-                <div className="flex items-center gap-5 border border-white/5 bg-[#080808]/40 p-5">
+                <div className="flex items-center gap-5 border border-[var(--border-tone)] bg-dark-gray/30 p-5">
                   <MapPin className="w-4 h-4 text-gold shrink-0" />
                   <div>
-                    <span className="text-[7px] text-white/30 block tracking-widest uppercase">LOCATION</span>
-                    <span className="text-white">Al-Bureij, Gaza, Palestine</span>
+                    <span className="text-[7px] text-foreground/30 block tracking-widest uppercase">LOCATION</span>
+                    <span className="text-foreground">Al-Bureij, Gaza, Palestine</span>
                   </div>
                 </div>
 
@@ -122,12 +122,12 @@ export default function ContactPage() {
                   href="https://instagram.com/momen__sameer" 
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-5 border border-white/5 bg-[#080808]/40 hover:border-gold/30 p-5 transition-all duration-300"
+                  className="flex items-center gap-5 border border-[var(--border-tone)] bg-dark-gray/30 hover:border-gold/30 p-5 transition-all duration-300"
                 >
                   <InstagramIcon className="w-4 h-4 text-gold shrink-0" />
                   <div>
-                    <span className="text-[7px] text-white/30 block tracking-widest uppercase">INSTAGRAM PROFILE</span>
-                    <span className="text-white">@momen__sameer</span>
+                    <span className="text-[7px] text-foreground/30 block tracking-widest uppercase">INSTAGRAM PROFILE</span>
+                    <span className="text-foreground">@momen__sameer</span>
                   </div>
                 </a>
               </div>
@@ -136,7 +136,7 @@ export default function ContactPage() {
 
             {/* COLUMN 2: SECURE TRANSMISSION FORM */}
             <div className="lg:col-span-7">
-              <div className="border border-white/5 bg-[#080808]/40 backdrop-blur-md p-8 md:p-12 relative overflow-hidden">
+              <div className="border border-[var(--border-tone)] bg-dark-gray/30 backdrop-blur-md p-8 md:p-12 relative overflow-hidden">
                 {/* Tech corner notches */}
                 <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-gold/25" />
                 <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-gold/25" />
@@ -157,7 +157,7 @@ export default function ContactPage() {
                           required
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          className="bg-black/40 border border-white/10 focus:border-gold px-4 py-3 text-xs text-white rounded-none outline-none transition-colors"
+                          className="bg-background border border-[var(--border-tone)] focus:border-gold px-4 py-3 text-xs text-foreground rounded-none outline-none transition-colors"
                           placeholder="e.g. Al Jazeera Producer"
                         />
                       </div>
@@ -170,7 +170,7 @@ export default function ContactPage() {
                           required
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="bg-black/40 border border-white/10 focus:border-gold px-4 py-3 text-xs text-white rounded-none outline-none transition-colors"
+                          className="bg-background border border-[var(--border-tone)] focus:border-gold px-4 py-3 text-xs text-foreground rounded-none outline-none transition-colors"
                           placeholder="client@agency.com"
                         />
                       </div>
@@ -181,7 +181,7 @@ export default function ContactPage() {
                         <select
                           value={formData.type}
                           onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                          className="bg-black/50 border border-white/10 focus:border-gold px-4 py-3 text-xs text-white/70 rounded-none outline-none transition-colors cursor-pointer"
+                          className="bg-background border border-[var(--border-tone)] focus:border-gold px-4 py-3 text-xs text-foreground/70 rounded-none outline-none transition-colors cursor-pointer"
                         >
                           <option value="documentary">Documentary / Filmmaking</option>
                           <option value="photography">Editorial / Photojournalism</option>
@@ -199,7 +199,7 @@ export default function ContactPage() {
                           required
                           value={formData.subject}
                           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                          className="bg-black/40 border border-white/10 focus:border-gold px-4 py-3 text-xs text-white rounded-none outline-none transition-colors"
+                          className="bg-background border border-[var(--border-tone)] focus:border-gold px-4 py-3 text-xs text-foreground rounded-none outline-none transition-colors"
                           placeholder="e.g. Documentary Shoot Gaza"
                         />
                       </div>
@@ -212,7 +212,7 @@ export default function ContactPage() {
                           required
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                          className="bg-black/40 border border-white/10 focus:border-gold px-4 py-3 text-xs text-white rounded-none outline-none transition-colors resize-none"
+                          className="bg-background border border-[var(--border-tone)] focus:border-gold px-4 py-3 text-xs text-foreground rounded-none outline-none transition-colors resize-none"
                           placeholder="Describe the timeline, coordinates, or project requirements..."
                         />
                       </div>
@@ -221,16 +221,16 @@ export default function ContactPage() {
                       <button
                         type="submit"
                         disabled={status === 'loading'}
-                        className="w-full py-4 bg-white hover:bg-gold text-black font-mono text-[9px] tracking-[0.3em] uppercase transition-all duration-500 font-bold flex items-center justify-center gap-3 cursor-pointer"
+                        className="w-full py-4 bg-foreground hover:bg-gold text-background hover:text-black font-mono text-[9px] tracking-[0.3em] uppercase transition-all duration-500 font-bold flex items-center justify-center gap-3 cursor-pointer"
                       >
                         {status === 'loading' ? (
                           <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-black" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-background" />
                             <span>ESTABLISHING CONNECTION...</span>
                           </>
                         ) : (
                           <>
-                            <Send className="w-3 h-3 text-black fill-current" />
+                            <Send className="w-3 h-3 text-background fill-current" />
                             <span>TRANSMIT INQUIRY</span>
                           </>
                         )}
@@ -247,21 +247,21 @@ export default function ContactPage() {
                       <div className="w-16 h-16 border border-gold/30 rounded-full flex items-center justify-center bg-gold/15 mb-8">
                         <Check className="w-8 h-8 text-gold" />
                       </div>
-                      <h3 className="font-serif text-3xl font-light text-white mb-4">
+                      <h3 className="font-serif text-3xl font-light text-foreground mb-4">
                         Transmission Successful
                       </h3>
                       <p className="font-mono text-[8px] tracking-[0.25em] text-gold uppercase mb-6">
                         INBOX HANDSHAKE ACKNOWLEDGED
                       </p>
-                      <p className="font-sans text-white/50 text-sm leading-relaxed max-w-sm mb-10 font-light">
-                        Thank you, <strong className="text-white">{formData.name}</strong>. Your query concerning "{formData.subject}" has successfully bypassed spam filters and reached Momen S. Al-Qrinawi's secure desk.
+                      <p className="font-sans text-foreground/50 text-sm leading-relaxed max-w-sm mb-10 font-light">
+                        Thank you, <strong className="text-foreground">{formData.name}</strong>. Your query concerning "{formData.subject}" has successfully bypassed spam filters and reached Momen S. Al-Qrinawi's secure desk.
                       </p>
                       <button
                         onClick={() => {
                           setStatus('idle');
                           setFormData({ name: '', email: '', subject: '', type: 'documentary', message: '' });
                         }}
-                        className="px-8 py-3.5 border border-white/20 hover:border-white font-mono text-[9px] tracking-[0.25em] uppercase text-white/60 hover:text-white transition-all duration-500"
+                        className="px-8 py-3.5 border border-[var(--border-tone)] hover:border-foreground font-mono text-[9px] tracking-[0.25em] uppercase text-foreground/60 hover:text-foreground transition-all duration-500"
                       >
                         Clear Slate
                       </button>

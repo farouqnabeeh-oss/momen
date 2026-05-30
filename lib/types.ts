@@ -12,12 +12,46 @@ export interface Profile {
   location_ar?: string;
   instagram: string;
   photo_url?: string;
+  // Hero section specific images
+  hero_bg_url?: string;       // Background image for Hero section
+  hero_fg_url?: string;       // Viewfinder LCD image (the box on the right)
+  hero_bg_opacity?: number;   // Opacity of the hero background image (0.05 - 1.0)
   color_gold?: string;
   color_bg?: string;
   color_fg?: string;
   font_heading?: string;
   font_body?: string;
   updated_at: string;
+}
+
+export interface FeaturedWork {
+  id: string;
+  number?: string;              // e.g. "01", "02"
+  category: string;
+  category_ar?: string;
+  title: string;
+  title_ar?: string;
+  year: string;
+  href: string;                 // Link to portfolio page (e.g. /videos)
+  image_url: string;
+  // Cinematic clapperboard specs
+  spec_cam?: string;
+  spec_lens?: string;
+  spec_shutter?: string;
+  spec_fstop?: string;
+  spec_lut?: string;
+  spec_fps?: string;
+  spec_codec?: string;
+  display_order: number;
+  is_visible?: boolean;
+}
+
+export interface HomepageSection {
+  id: string;                   // e.g. 'hero', 'stats', 'featured', 'about', 'services', 'cta'
+  name: string;
+  name_ar?: string;
+  display_order: number;
+  is_visible: boolean;
 }
 
 export interface Experience {

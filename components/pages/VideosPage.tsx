@@ -149,7 +149,7 @@ export default function VideosPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#040404] text-white pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
+      <main className="min-h-screen bg-background text-foreground pt-32 pb-24 px-6 md:px-12 relative overflow-hidden">
         
         {/* Glow backlight */}
         <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-gold/3 rounded-full blur-[150px] pointer-events-none opacity-40" />
@@ -157,7 +157,7 @@ export default function VideosPage() {
         <div className="max-w-6xl mx-auto relative z-10">
 
           {/* PAGE HEADER */}
-          <div className="border-b border-white/5 pb-16 mb-16">
+          <div className="border-b border-[var(--border-tone)] pb-16 mb-16">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-[1px] bg-gold" />
               <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase">CINEMATIC PROJECTOR Vault</span>
@@ -165,13 +165,13 @@ export default function VideosPage() {
             <h1 className="font-serif text-5xl md:text-8xl font-light tracking-wide uppercase leading-none mb-6">
               Showreel Vault
             </h1>
-            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-white/40 uppercase">
+            <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] text-foreground/40 uppercase">
               Explore the raw, high-impact documentary and promotional video archives
             </p>
           </div>
 
           {/* FILTER TABS */}
-          <div className="flex flex-wrap gap-4 mb-16 border-b border-white/5 pb-8">
+          <div className="flex flex-wrap gap-4 mb-16 border-b border-[var(--border-tone)] pb-8">
             {(['all', 'war', 'humanitarian', 'promo'] as const).map((cat) => (
               <button
                 key={cat}
@@ -179,7 +179,7 @@ export default function VideosPage() {
                 className={`px-6 py-2.5 font-mono text-[9px] tracking-[0.25em] uppercase border transition-all duration-300 cursor-pointer ${
                   filter === cat 
                     ? 'border-gold text-gold bg-gold/5' 
-                    : 'border-white/10 text-white/40 hover:text-white hover:border-white'
+                    : 'border-[var(--border-tone)] text-foreground/40 hover:text-foreground hover:border-foreground'
                 }`}
               >
                 {cat === 'all' ? 'All Footage' : cat === 'war' ? 'War Coverage' : cat === 'humanitarian' ? 'Humanitarian' : 'Promo'}
@@ -212,7 +212,7 @@ export default function VideosPage() {
                   {/* 21:9 Viewfinder Container */}
                   <div 
                     onClick={() => setActiveVideoId(video.youtubeId)}
-                    className="aspect-[21/9] overflow-hidden bg-black border border-white/5 relative cursor-pointer group shadow-lg"
+                    className="aspect-[21/9] overflow-hidden bg-background border border-[var(--border-tone)] relative cursor-pointer group shadow-lg"
                   >
                     {/* Play HUD Overlay */}
                     <div className="absolute inset-0 z-20 bg-black/50 group-hover:bg-gold/5 transition-all duration-500 flex items-center justify-center">
@@ -244,24 +244,24 @@ export default function VideosPage() {
                   <div className="flex flex-col gap-2 px-2">
                     <div className="flex justify-between items-center font-mono text-[8px] tracking-[0.2em] text-gold uppercase">
                       <span>{video.categoryLabel}</span>
-                      <span className="text-white/40">{video.duration} MIN LENGTH</span>
+                      <span className="text-foreground/40">{video.duration} MIN LENGTH</span>
                     </div>
                     
-                    <h3 className="font-serif text-xl sm:text-2xl font-light text-white group-hover:text-gold transition-colors duration-500">
+                    <h3 className="font-serif text-xl sm:text-2xl font-light text-foreground group-hover:text-gold transition-colors duration-500">
                       {video.title}
                     </h3>
                     
                     {video.title_ar && (
-                      <p className="font-serif text-sm text-white/40 mt-1" dir="rtl">
+                      <p className="font-serif text-sm text-foreground/45 mt-1" dir="rtl">
                         {video.title_ar}
                       </p>
                     )}
 
                     {/* Detailed Specs HUD for this video */}
-                    <div className="border-t border-white/5 pt-4 mt-3 grid grid-cols-3 gap-2 font-mono text-[7px] tracking-wider text-white/35 uppercase">
-                      <div>LENS: <strong className="text-white/60">{video.lens}</strong></div>
-                      <div>APERTURE: <strong className="text-white/60">{video.fStop}</strong></div>
-                      <div>SHUTTER: <strong className="text-white/60">{video.shutter}</strong></div>
+                    <div className="border-t border-[var(--border-tone)] pt-4 mt-3 grid grid-cols-3 gap-2 font-mono text-[7px] tracking-wider text-foreground/40 uppercase">
+                      <div>LENS: <strong className="text-foreground/75">{video.lens}</strong></div>
+                      <div>APERTURE: <strong className="text-foreground/75">{video.fStop}</strong></div>
+                      <div>SHUTTER: <strong className="text-foreground/75">{video.shutter}</strong></div>
                     </div>
                   </div>
 
@@ -282,7 +282,6 @@ export default function VideosPage() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[999999] bg-black/98 backdrop-blur-md flex items-center justify-center p-6"
           >
-            {/* Close Button */}
             <button 
               onClick={() => setActiveVideoId(null)}
               className="absolute top-8 right-8 z-[1000000] text-white/50 hover:text-white border border-white/10 rounded-full w-12 h-12 flex items-center justify-center bg-white/5 hover:bg-gold/10 hover:scale-105 transition-all duration-300 cursor-pointer shadow-[0_0_20px_rgba(0,0,0,0.8)]"
@@ -290,7 +289,6 @@ export default function VideosPage() {
               <X className="w-5 h-5" />
             </button>
 
-            {/* Dynamic Player Frame */}
             <motion.div 
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}

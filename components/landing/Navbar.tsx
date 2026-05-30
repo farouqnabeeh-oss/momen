@@ -47,7 +47,7 @@ export default function Navbar() {
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
         isScrolled 
-          ? 'bg-background/80 backdrop-blur-lg border-b border-gold/15 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.6)]' 
+          ? 'bg-background/90 backdrop-blur-lg border-b border-[var(--border-tone)] py-3 shadow-[0_8px_32px_rgba(0,0,0,0.12)]' 
           : 'bg-transparent py-5'
       }`}
     >
@@ -125,7 +125,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-gold/15 overflow-hidden z-40 md:hidden shadow-2xl"
+            className="absolute top-full left-0 w-full bg-background/98 backdrop-blur-xl border-b border-[var(--border-tone)] overflow-hidden z-40 md:hidden shadow-xl"
           >
             <div className="px-6 py-8 flex flex-col gap-6 text-center select-none">
               {navLinks.map((link) => {
